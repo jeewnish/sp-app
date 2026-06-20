@@ -1,0 +1,91 @@
+import 'react-native-gesture-handler';
+import React from 'react';
+import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ClerkProvider, useAuth } from '@clerk/expo';
+import { tokenCache } from '@clerk/expo/token-cache';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+import RootNavigator from './src/navigation/RootNavigator';
+import AuthNavigator from './src/navigation/AuthNavigator';
+import { Colors } from './src/theme';
+
+// ─── Clerk token cache (persists across app restarts) ─────────────────────────
+// ─── TanStack Query client ────────────────────────────────────────────────────
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 2,
+      staleTime: 1000 * 60 * 2,
+    },
+  },
+});
+
+
+function AuthGate() {
+  const { isSignedIn, isLoaded } = useAuth({ treatPendingAsSignedOut: false });
+
+  if (!isLoaded) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={Colors.primaryAccent} />
+      </View>
+    );
+  }
+
+  if (!isSignedIn) {
+    return <AuthNavigator />;
+  }
+
+  return <RootNavigator />;
+}
+
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    // Lato family
+    'Lato_400Regular': require('./assets/font/Lato/Lato-Regular.ttf'),
+    'Lato_700Bold': require('./assets/font/Lato/Lato-Bold.ttf'),
+    'Lato_900Black': require('./assets/font/Lato/Lato-Black.ttf'),
+    // Playfair Display — static files for precise weights
+    'PlayfairDisplay_700Bold': require('./assets/font/Playfair_Display/static/PlayfairDisplay-Bold.ttf'),
+    'PlayfairDisplay_600SemiBold': require('./assets/font/Playfair_Display/static/PlayfairDisplay-SemiBold.ttf'),
+  });
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={Colors.primaryAccent} />
+      </View>
+    );
+  }
+  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+  if (!publishableKey) {
+    throw new Error("Missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY environment variable.");
+  }
+
+  return (
+    <ClerkProvider
+      publishableKey={publishableKey}
+      tokenCache={tokenCache}
+    >
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider>
+          <StatusBar style="auto" />
+          <AuthGate />
+        </SafeAreaProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.primaryBackground,
+  },
+});
