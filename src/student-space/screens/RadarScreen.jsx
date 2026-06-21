@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Animated,
   Alert,
-  Platform,
 } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 
@@ -70,7 +69,6 @@ export default function RadarScreen() {
     setCheckingIn(true);
     try {
       await checkIn({
-        deviceId: 'DEVICE_' + Platform.OS,
         sessionId: detectedSession.id,
         token: detectedSession.token,
         rssi: detectedSession.rssi,

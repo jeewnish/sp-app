@@ -37,7 +37,10 @@ export default function SignInScreen({ navigation }) {
     if (signIn.status === 'complete') {
       // Activating the Clerk session updates AuthGate in App.js. The signed-in
       // navigator starts on the Home tab, so no manual navigation is needed.
-      await signIn.finalize();
+      const { error } = await signIn.finalize();
+      if (error) {
+        throw error;
+      }
     }
   };
 
@@ -59,8 +62,8 @@ export default function SignInScreen({ navigation }) {
       if (error) {
         if (error.errors?.[0]?.code === 'session_exists') {
           // Clerk already has an active session for this client — not a real
-          // failure. AuthGate (in App.js) re-renders off useAuth()'s
-          // isSignedIn and will route to RootNavigator on its own.
+          // failure. With pending sessions included, AuthGate will route to
+          // RootNavigator as soon as Clerk publishes the active session.
           return;
         }
         setFieldErrors({ identifier: 'Invalid email, Student ID, or password' });

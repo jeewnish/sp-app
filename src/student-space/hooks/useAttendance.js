@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { attendanceApi } from '../../config/api';
+import { getDeviceIdentity } from '../../services/deviceIdentity';
 
 /**
  * Handles the 3-step attendance check-in flow:
@@ -14,12 +15,14 @@ export function useAttendanceCheckIn() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
-  const checkIn = async ({ deviceId, sessionId, token, rssi, timestamp }) => {
+  const checkIn = async ({ sessionId, token, rssi, timestamp }) => {
     setLoading(true);
     setError(null);
     setSuccess(null);
 
     try {
+      const { deviceId } = await getDeviceIdentity();
+
       // Step 1: Request a challenge
       const challengeRes = await attendanceApi.challenge({ deviceId, sessionId });
 

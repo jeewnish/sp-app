@@ -2,8 +2,13 @@ import axios from 'axios';
 
 // Base URL from .env — use 10.0.2.2 for Android emulator (maps to host localhost)
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
+
+if (!BASE_URL) {
+  throw new Error('Missing EXPO_PUBLIC_API_BASE_URL environment variable.');
+}
+
 export const apiClient = axios.create({
-  baseURL: BASE_URL,
+  baseURL: BASE_URL.replace(/\/+$/, ''),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -14,31 +19,49 @@ export const apiClient = axios.create({
  * Attach a Clerk JWT token to every request.
  * Call this once in the root navigator after the user signs in.
  *
- * Safe to call multiple times: each call replaces the previous interceptor
- * instead of stacking a new one on top, which previously caused every
- * request to run an ever-growing chain of duplicate token lookups.
+ * Safe to call multiple times: the Axios client owns one permanent
+ * interceptor and this function only replaces the token getter it uses.
  *
  * @param {() => Promise<string | null>} getToken - Clerk's getToken function
  */
-let authInterceptorId = null;
+let authTokenProvider = null;
+const AUTH_TOKEN_TIMEOUT_MS = 8000;
+
+function withTimeout(promise, timeoutMs, message) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error(message)), timeoutMs);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
 
 export function setAuthTokenProvider(getToken) {
-  if (authInterceptorId !== null) {
-    apiClient.interceptors.request.eject(authInterceptorId);
+  authTokenProvider = typeof getToken === 'function' ? getToken : null;
+}
+
+apiClient.interceptors.request.use(async (config) => {
+  if (!authTokenProvider) {
+    return config;
   }
 
-  authInterceptorId = apiClient.interceptors.request.use(async (config) => {
-    try {
-      const token = await getToken();
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
-    } catch {
-      // silently fail — the request will hit the server without auth and return 401
+  try {
+    const token = await withTimeout(
+      authTokenProvider(),
+      AUTH_TOKEN_TIMEOUT_MS,
+      'Clerk token retrieval timed out'
+    );
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
-    return config;
-  });
-}
+  } catch (error) {
+    console.warn('Could not attach Clerk token:', error?.message ?? error);
+    throw new Error(
+      'Your Clerk session token is unavailable. Sign out, then sign in again.'
+    );
+  }
+  return config;
+});
 
 // ─── User ────────────────────────────────────────────────────────────────────
 export const userApi = {
@@ -88,6 +111,16 @@ export const attendanceApi = {
   token: (body) => apiClient.post('/attendance/token', body).then((r) => r.data),
   /** POST /attendance/check-in  (Student) */
   checkIn: (body) => apiClient.post('/attendance/check-in', body).then((r) => r.data),
+  /** POST /attendance/offline-sync  (Student) */
+  offlineSync: (records) =>
+    apiClient.post('/attendance/offline-sync', { records }).then((r) => r.data),
+};
+
+export const deviceApi = {
+  /** POST /devices/register */
+  register: (body) => apiClient.post('/devices/register', body).then((r) => r.data),
+  /** GET /devices/me */
+  getMine: () => apiClient.get('/devices/me').then((r) => r.data),
 };
 
 // Analytics
@@ -98,4 +131,19 @@ export const analyticsApi = {
   /** GET /lecturers/history (Lecturer) */
   getLecturerHistory: () =>
     apiClient.get('/lecturers/history').then((r) => r.data),
+};
+
+export const activityApi = {
+  getStudentCourses: () =>
+    apiClient.get('/api/v1/students/me/courses').then((r) => r.data),
+  getStudentAttendance: () =>
+    apiClient.get('/api/v1/students/me/attendance').then((r) => r.data),
+  getLecturerCourses: () =>
+    apiClient.get('/api/v1/lecturers/me/courses').then((r) => r.data),
+  getActiveSession: (courseId) =>
+    apiClient.get('/api/v1/sessions/active', { params: { courseId } }).then((r) => r.data),
+  getSessionAttendance: (sessionId) =>
+    apiClient.get(`/api/v1/sessions/${sessionId}/attendance`).then((r) => r.data),
+  getMyCheckInEvents: (sessionId) =>
+    apiClient.get(`/api/v1/sessions/${sessionId}/checkin-events/me`).then((r) => r.data),
 };

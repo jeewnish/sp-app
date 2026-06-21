@@ -36,7 +36,6 @@ export default function SignUpScreen({ navigation }) {
   const [verificationVisible, setVerificationVisible] = useState(false);
   const [verificationError, setVerificationError] = useState('');
   const [deliveryMessage, setDeliveryMessage] = useState('');
-
   const submitting = fetchStatus === 'fetching';
 
   const sendVerificationCode = async () => {
@@ -46,8 +45,8 @@ export default function SignUpScreen({ navigation }) {
     const { error } = await signUp.verifications.sendEmailCode();
     if (error) {
       const message =
-        error.errors?.[0]?.longMessage ||
-        error.errors?.[0]?.message ||
+        error?.errors?.[0]?.longMessage ||
+        error?.errors?.[0]?.message ||
         'Clerk could not send the verification code. Please try again.';
 
       console.error('Clerk send-email-code error:', JSON.stringify(error, null, 2));
@@ -62,6 +61,8 @@ export default function SignUpScreen({ navigation }) {
   };
 
   const handleCreateAccount = async () => {
+    if (submitting) return;
+
     const validationErrors = validate(signUpSchema, {
       firstName,
       lastName,
@@ -74,11 +75,6 @@ export default function SignUpScreen({ navigation }) {
     if (Object.keys(validationErrors).length > 0) return;
 
     try {
-      // Discard an abandoned sign-up attempt before creating a new one.
-      if (signUp.id) {
-        signUp.reset();
-      }
-
       const { error } = await signUp.password({
         emailAddress: email.trim(),
         password,
@@ -89,7 +85,7 @@ export default function SignUpScreen({ navigation }) {
         username: studentId.trim().toUpperCase(),
       });
       if (error) {
-        const firstError = error.errors?.[0];
+        const firstError = error?.errors?.[0];
         const rawField = firstError?.meta?.paramName || firstError?.meta?.param_name;
         const field = {
           emailAddress: 'email',
@@ -108,34 +104,49 @@ export default function SignUpScreen({ navigation }) {
       }
 
       await sendVerificationCode();
-    } catch (err) {
-      console.error('Sign-up threw:', err);
-      Alert.alert('Sign Up Error', err?.message || 'Something went wrong. Please try again.');
+    } catch (error) {
+      console.error('Sign-up threw:', error);
+      Alert.alert('Sign Up Error', 'Something went wrong. Please try again.');
     }
   };
 
   const handleVerify = async (codeOverride) => {
+    if (submitting) return;
+
     const codeToVerify = codeOverride ?? code;
     if (!codeToVerify || codeToVerify.length < 6) return;
 
     setVerificationError('');
     try {
-      const { error } = await signUp.verifications.verifyEmailCode({ code: codeToVerify });
+      const { error } = await signUp.verifications.verifyEmailCode({
+        code: codeToVerify,
+      });
       if (error) {
-        setVerificationError('Incorrect code');
+        setVerificationError(
+          error?.errors?.[0]?.longMessage ??
+            error?.errors?.[0]?.message ??
+            'Incorrect code'
+        );
         return;
       }
+
       if (signUp.status === 'complete') {
         setVerificationVisible(false);
-        // Activating the session makes App.js replace the auth navigator with
-        // the signed-in navigator, whose initial tab is Home.
-        await signUp.finalize();
+        const { error: finalizeError } = await signUp.finalize();
+        if (finalizeError) {
+          throw finalizeError;
+        }
       } else {
         console.error('Sign-up attempt not complete:', signUp.status);
+        setVerificationError('Verification could not be completed');
       }
     } catch (err) {
       console.error('Verify email threw:', err);
-      setVerificationError('Incorrect code');
+      setVerificationError(
+        err?.errors?.[0]?.longMessage ??
+          err?.errors?.[0]?.message ??
+          'Incorrect code'
+      );
     }
   };
 
@@ -302,7 +313,6 @@ export default function SignUpScreen({ navigation }) {
                 setCode('');
                 setVerificationError('');
                 setDeliveryMessage('');
-                signUp.reset();
               }}
             >
               <Text style={styles.changeEmailText}>

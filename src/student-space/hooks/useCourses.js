@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { enrollmentApi } from '../../config/api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { courseApi, enrollmentApi } from '../../config/api';
 
 /**
  * Returns all the student's enrollments.
@@ -22,4 +22,27 @@ export function useMyEnrollments() {
 export function useTodayLectures() {
   const { data: enrollments = [], ...rest } = useMyEnrollments();
   return { data: enrollments, ...rest };
+}
+
+export function useCourseCatalog() {
+  return useQuery({
+    queryKey: ['courses', 'catalog'],
+    queryFn: courseApi.getAll,
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useEnrollInCourse() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (courseId) => enrollmentApi.enroll({ courseId }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['enrollments', 'me'] }),
+        queryClient.invalidateQueries({ queryKey: ['students', 'me', 'progress'] }),
+        queryClient.invalidateQueries({ queryKey: ['students', 'me', 'attendance-history'] }),
+      ]);
+    },
+  });
 }

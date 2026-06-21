@@ -1,25 +1,60 @@
 import React from 'react';
-import { View, FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+
 import GreenHeader from '../../components/common/GreenHeader';
-import { Colors, Typography, Spacing } from '../../theme';
+import NotificationItem from '../components/NotificationItem';
+import { useStudentAttendanceHistory } from '../hooks/useStudentProgress';
+import { Colors, Spacing, Typography } from '../../theme';
 
 export default function NotificationScreen() {
+  const attendanceQuery = useStudentAttendanceHistory();
+  const records = attendanceQuery.data?.records ?? [];
+
   return (
     <View style={styles.screen}>
-      <GreenHeader title="Notification" />
+      <GreenHeader title="Notifications" />
 
       <FlatList
-        data={[]}
-        keyExtractor={(item) => item.id}
+        data={records}
+        keyExtractor={(item) => String(item.recordId)}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.list}
-        renderItem={() => null}
+        refreshControl={
+          <RefreshControl
+            refreshing={attendanceQuery.isRefetching}
+            onRefresh={attendanceQuery.refetch}
+            tintColor={Colors.primaryAccent}
+          />
+        }
+        renderItem={({ item }) => (
+          <NotificationItem
+            date={
+              item.attendanceTime
+                ? new Date(item.attendanceTime).toLocaleString()
+                : 'Time unavailable'
+            }
+            courseCode={item.course?.courseCode}
+            courseName={item.course?.courseName}
+            status={item.status === 'PRESENT' ? 'ATTENDED' : 'NOT_ATTENDED'}
+            message={
+              item.status === 'PRESENT'
+                ? `Verified with ${String(item.verificationMethod ?? 'attendance check')
+                    .replaceAll('_', ' ')
+                    .toLowerCase()}.`
+                : 'Attendance was not recorded for this session.'
+            }
+          />
+        )}
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View style={styles.emptyDot} />
-            <Text selectable style={styles.emptyTitle}>No notification history</Text>
+            <Text selectable style={styles.emptyTitle}>
+              {attendanceQuery.isLoading ? 'Loading attendance…' : 'No attendance history'}
+            </Text>
             <Text selectable style={styles.empty}>
-              The current backend does not expose student attendance events yet.
+              {attendanceQuery.isError
+                ? 'Attendance history could not be loaded. Pull down to try again.'
+                : 'Successful attendance check-ins will appear here.'}
             </Text>
           </View>
         }
@@ -36,6 +71,7 @@ const styles = StyleSheet.create({
   list: {
     padding: Spacing.md,
     paddingTop: Spacing.lg,
+    flexGrow: 1,
   },
   empty: {
     ...Typography.bodyMedium,

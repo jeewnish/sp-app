@@ -22,7 +22,9 @@ export default function useAuthProfile() {
   return {
     id: backendUser?.id ?? null,
     clerkUserId: backendUser?.clerkUserId ?? clerkUser?.id ?? null,
-    studentId: backendUser?.studentId ?? clerkUser?.username ?? '',
+    studentId: backendUser?.universityId ?? clerkUser?.username ?? '',
+    universityId: backendUser?.universityId ?? clerkUser?.username ?? '',
+    department: backendUser?.department ?? null,
     email:
       backendUser?.email ??
       clerkUser?.primaryEmailAddress?.emailAddress ??
