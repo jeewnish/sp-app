@@ -3,11 +3,7 @@ export const USER_ROLES = Object.freeze({
   LECTURER: 'lecturer',
 });
 
-/**
- * Clerk public metadata is the client-side source of truth for navigation.
- * Legacy ROLE_* values are accepted so existing accounts can be migrated
- * without accidentally exposing the wrong navigation tree.
- */
+
 export function normalizeUserRole(role) {
   if (typeof role !== 'string') return null;
 
