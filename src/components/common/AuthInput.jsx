@@ -19,6 +19,7 @@ import { Colors, Typography, Spacing, Radii } from '../../theme';
  *   onSubmitEditing?: () => void,
  *   returnKeyType?: string,
  *   editable?: boolean,
+ *   maxLength?: number,
  * }} props
  */
 export default function AuthInput({
@@ -34,6 +35,7 @@ export default function AuthInput({
   onSubmitEditing,
   returnKeyType,
   editable = true,
+  maxLength,
 }) {
   return (
     <View style={styles.wrap}>
@@ -51,6 +53,7 @@ export default function AuthInput({
           onSubmitEditing={onSubmitEditing}
           returnKeyType={returnKeyType}
           editable={editable}
+          maxLength={maxLength}
         />
         {icon ? <SvgIcon name={icon} size={18} color={Colors.secondaryText} /> : null}
       </View>

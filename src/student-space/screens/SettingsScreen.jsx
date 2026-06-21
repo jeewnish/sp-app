@@ -144,7 +144,9 @@ export default function SettingsScreen() {
             {authSpaceUser.fullName || 'Student'}
           </Text>
           <Text selectable style={styles.idText}>
-            {authSpaceUser.id ? `Student ID ${authSpaceUser.id}` : 'Student ID pending'}
+            {authSpaceUser.studentId
+              ? `Student ID ${authSpaceUser.studentId}`
+              : 'Student ID pending'}
           </Text>
         </View>
 
@@ -152,8 +154,8 @@ export default function SettingsScreen() {
         <StandardCard style={styles.formCard}>
           <FieldInput
             label="Student ID"
-            value={authSpaceUser.id ? String(authSpaceUser.id) : ''}
-            placeholder="Assigned by backend"
+            value={authSpaceUser.studentId}
+            placeholder="Student ID unavailable"
             icon="id"
             editable={false}
           />

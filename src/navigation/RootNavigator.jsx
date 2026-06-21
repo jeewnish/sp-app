@@ -8,7 +8,6 @@ import { setAuthTokenProvider } from '../config/api';
 import { userApi } from '../config/api';
 import useUserStore from '../store/userStore';
 import { USER_ROLES, normalizeUserRole } from '../auth-space/roles';
-import RoleAccessScreen from '../auth-space/screens/RoleAccessScreen';
 import { Colors } from '../theme';
 
 import StudentTabs from './StudentTabs';
@@ -19,7 +18,15 @@ export default function RootNavigator() {
   const { isSignedIn, getToken } = useAuth();
   const { user: clerkUser, isLoaded } = useUser();
   const { setUser, setLoading, clear } = useUserStore();
-  const userRole = normalizeUserRole(clerkUser?.publicMetadata?.role);
+  const configuredRole = normalizeUserRole(clerkUser?.publicMetadata?.role);
+
+  // Public self-signup never assigns a trusted role. Only accounts explicitly
+  // marked as lecturers by an administrator receive lecturer navigation;
+  // every other signed-in account is treated as a student.
+  const userRole =
+    configuredRole === USER_ROLES.LECTURER
+      ? USER_ROLES.LECTURER
+      : USER_ROLES.STUDENT;
 
   // Register Clerk token provider with the API client once per token-getter identity.
   useEffect(() => {
@@ -56,7 +63,10 @@ export default function RootNavigator() {
               email: clerkUser.primaryEmailAddress?.emailAddress ?? '',
               firstName: firstName ?? '',
               lastName: rest.join(' ') ?? '',
-              role: 'ROLE_STUDENT', // default; lecturer accounts pre-created by admin
+              role:
+                configuredRole === USER_ROLES.LECTURER
+                  ? 'ROLE_LECTURER'
+                  : 'ROLE_STUDENT',
             })
             .then((data) => {
               if (!cancelled) setUser(data);
@@ -92,10 +102,8 @@ export default function RootNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {userRole === USER_ROLES.LECTURER ? (
           <Stack.Screen name="LecturerTabs" component={LecturerTabs} />
-        ) : userRole === USER_ROLES.STUDENT ? (
-          <Stack.Screen name="StudentTabs" component={StudentTabs} />
         ) : (
-          <Stack.Screen name="RoleAccess" component={RoleAccessScreen} />
+          <Stack.Screen name="StudentTabs" component={StudentTabs} />
         )}
       </Stack.Navigator>
     </NavigationContainer>

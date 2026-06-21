@@ -1,6 +1,6 @@
 import { useUser } from '@clerk/expo';
 import useUserStore from '../../store/userStore';
-import { normalizeUserRole } from '../roles';
+import { USER_ROLES, normalizeUserRole } from '../roles';
 
 /**
  * The single source of truth for identity displayed across the app.
@@ -10,7 +10,11 @@ import { normalizeUserRole } from '../roles';
 export default function useAuthProfile() {
   const backendUser = useUserStore((state) => state.user);
   const { user: clerkUser } = useUser();
-  const clerkRole = normalizeUserRole(clerkUser?.publicMetadata?.role);
+  const configuredRole = normalizeUserRole(clerkUser?.publicMetadata?.role);
+  const role =
+    configuredRole === USER_ROLES.LECTURER
+      ? USER_ROLES.LECTURER
+      : USER_ROLES.STUDENT;
 
   const firstName = backendUser?.firstName ?? clerkUser?.firstName ?? '';
   const lastName = backendUser?.lastName ?? clerkUser?.lastName ?? '';
@@ -18,6 +22,7 @@ export default function useAuthProfile() {
   return {
     id: backendUser?.id ?? null,
     clerkUserId: backendUser?.clerkUserId ?? clerkUser?.id ?? null,
+    studentId: backendUser?.studentId ?? clerkUser?.username ?? '',
     email:
       backendUser?.email ??
       clerkUser?.primaryEmailAddress?.emailAddress ??
@@ -25,7 +30,7 @@ export default function useAuthProfile() {
     firstName,
     lastName,
     fullName: [firstName, lastName].filter(Boolean).join(' '),
-    role: clerkRole,
+    role,
     createdAt: backendUser?.createdAt ?? null,
     imageUrl: clerkUser?.imageUrl ?? null,
   };

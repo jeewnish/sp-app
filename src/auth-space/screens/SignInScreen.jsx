@@ -17,7 +17,7 @@ import OtpCodeInput from '../../components/common/OtpCodeInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import StandardCard from '../../components/common/StandardCard';
 import { Colors, Typography, Spacing } from '../../theme';
-import { signInSchema, validate } from '../validation';
+import { STUDENT_ID_EXAMPLE, STUDENT_ID_PATTERN, signInSchema, validate } from '../validation';
 
 export default function SignInScreen({ navigation }) {
   // @clerk/expo v3 exposes `signIn` (a SignInFuture), `errors`, and `fetchStatus` —
@@ -49,8 +49,11 @@ export default function SignInScreen({ navigation }) {
     setVerificationError('');
 
     try {
+      const normalizedIdentifier = identifier.trim();
       const { error } = await signIn.password({
-        identifier: identifier.trim(),
+        identifier: STUDENT_ID_PATTERN.test(normalizedIdentifier.toUpperCase())
+          ? normalizedIdentifier.toUpperCase()
+          : normalizedIdentifier,
         password,
       });
       if (error) {
@@ -60,7 +63,7 @@ export default function SignInScreen({ navigation }) {
           // isSignedIn and will route to RootNavigator on its own.
           return;
         }
-        setFieldErrors({ identifier: 'Invalid email/username or password' });
+        setFieldErrors({ identifier: 'Invalid email, Student ID, or password' });
         return;
       }
 
@@ -96,7 +99,7 @@ export default function SignInScreen({ navigation }) {
     } catch (err) {
       console.error('Sign-in threw:', err);
       if (err?.errors?.length) {
-        setFieldErrors({ identifier: 'Invalid email/username or password' });
+        setFieldErrors({ identifier: 'Invalid email, Student ID, or password' });
       } else {
         Alert.alert('Sign In Error', 'Something went wrong. Please try again.');
       }
@@ -192,14 +195,15 @@ export default function SignInScreen({ navigation }) {
 
         <StandardCard>
           <AuthInput
-            label="Email address or username"
+            label="Email address or Student ID"
             value={identifier}
             onChangeText={(value) => {
-              setIdentifier(value);
+              setIdentifier(value.includes('@') ? value : value.toUpperCase());
               setFieldErrors((current) => ({ ...current, identifier: undefined }));
             }}
-            placeholder="you@university.edu or username"
+            placeholder={`you@university.edu or ${STUDENT_ID_EXAMPLE}`}
             icon="user"
+            autoCapitalize="none"
             returnKeyType="next"
             error={fieldErrors.identifier}
           />

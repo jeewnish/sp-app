@@ -2,6 +2,8 @@
 
 
 
+.vscode/
+CLERK_RBAC_SETUP.md
 
 # dependencies
 node_modules/

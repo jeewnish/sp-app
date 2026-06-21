@@ -4,7 +4,7 @@ import { create } from 'zustand';
  * Global user store.
  *
  * user: UserResponse | null
- *   { id, clerkUserId, email, firstName, lastName, role, createdAt }
+ *   { id, clerkUserId, studentId?, email, firstName, lastName, role, createdAt }
  *
  * role: 'ROLE_STUDENT' | 'ROLE_LECTURER' | null
  */

@@ -19,7 +19,7 @@ import OtpCodeInput from '../../components/common/OtpCodeInput';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import StandardCard from '../../components/common/StandardCard';
 import { Colors, Typography, Spacing } from '../../theme';
-import { signUpSchema, validate } from '../validation';
+import { STUDENT_ID_EXAMPLE, signUpSchema, validate } from '../validation';
 
 export default function SignUpScreen({ navigation }) {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -27,7 +27,7 @@ export default function SignUpScreen({ navigation }) {
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
+  const [studentId, setStudentId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -65,7 +65,7 @@ export default function SignUpScreen({ navigation }) {
     const validationErrors = validate(signUpSchema, {
       firstName,
       lastName,
-      username,
+      studentId,
       email,
       password,
       confirmPassword,
@@ -84,13 +84,18 @@ export default function SignUpScreen({ navigation }) {
         password,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        username: username.trim(),
+        // Clerk stores the Student ID in its username field so it can also be
+        // used as the student's sign-in identifier.
+        username: studentId.trim().toUpperCase(),
       });
       if (error) {
         const firstError = error.errors?.[0];
         const rawField = firstError?.meta?.paramName || firstError?.meta?.param_name;
-        const field =
-          rawField === 'emailAddress' || rawField === 'email_address' ? 'email' : rawField;
+        const field = {
+          emailAddress: 'email',
+          email_address: 'email',
+          username: 'studentId',
+        }[rawField] ?? rawField;
         const message =
           firstError?.longMessage || firstError?.message || 'Could not create your account';
 
@@ -183,14 +188,18 @@ export default function SignUpScreen({ navigation }) {
             error={fieldErrors.email || errors?.fields?.emailAddress?.message}
           />
           <AuthInput
-            label="Username"
-            value={username}
-            onChangeText={setUsername}
-            placeholder="jane_doe"
+            label="Student ID"
+            value={studentId}
+            onChangeText={(value) => {
+              setStudentId(value.toUpperCase());
+              setFieldErrors((current) => ({ ...current, studentId: undefined }));
+            }}
+            placeholder={STUDENT_ID_EXAMPLE}
             icon="user"
+            maxLength={9}
             autoCapitalize="none"
             returnKeyType="next"
-            error={fieldErrors.username || errors?.fields?.username?.message}
+            error={fieldErrors.studentId || errors?.fields?.username?.message}
           />
           <AuthInput
             label="Password"
