@@ -15,6 +15,15 @@ import LecturerTabs from './LecturerTabs';
 
 const Stack = createNativeStackNavigator();
 const PROFILE_LOAD_TIMEOUT_MS = 12000;
+const linking = {
+  prefixes: ['smartpresence://'],
+  config: {
+    screens: {
+      LecturerTabs: { screens: { Broadcast: 'broadcast' } },
+      StudentTabs: { screens: { Radar: 'radar' } },
+    },
+  },
+};
 
 function withTimeout(promise, timeoutMs, message) {
   let timeoutId;
@@ -195,7 +204,7 @@ export default function RootNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {userRole === USER_ROLES.LECTURER ? (
           <Stack.Screen name="LecturerTabs" component={LecturerTabs} />

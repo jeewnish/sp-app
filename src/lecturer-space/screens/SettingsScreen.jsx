@@ -16,6 +16,9 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import SvgIcon from '../../components/common/SvgIcon';
 import useAuthProfile from '../../auth-space/hooks/useAuthProfile';
 import { Colors, Typography, Spacing } from '../../theme';
+import { sessionApi } from '../../config/api';
+import { getAdvertisingState, stopLecturerAdvertising } from '../../services/bleAttendance';
+import { apiErrorMessage } from '../../services/errors';
 
 export default function SettingsScreen() {
   const authSpaceUser = useAuthProfile();
@@ -28,10 +31,41 @@ export default function SettingsScreen() {
     );
   };
 
-  const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
+  const completeLogout = async () => {
+    try {
+      const state = await getAdvertisingState();
+      if (state.advertising && state.sessionId) {
+        const sessions = await sessionApi.getActiveMine();
+        const active = sessions.find((session) => session.id === state.sessionId);
+        if (active) await sessionApi.end(active.id);
+        await stopLecturerAdvertising();
+      }
+      await signOut();
+    } catch (error) {
+      Alert.alert(
+        'Logout paused',
+        apiErrorMessage(error, {
+          network: 'The active backend session could not be ended. You are still signed in; reconnect and try again.',
+          server: 'The active session could not be ended. You are still signed in.',
+        })
+      );
+    }
+  };
+
+  const handleLogout = async () => {
+    let broadcasting = false;
+    try { broadcasting = (await getAdvertisingState()).advertising; }
+    catch (error) {
+      if (error?.code !== 'DEVELOPMENT_BUILD_REQUIRED') {
+        Alert.alert('Could not check broadcast', error.message);
+        return;
+      }
+    }
+    Alert.alert('Logout', broadcasting
+      ? 'Your phone is broadcasting. End the active session before logout?'
+      : 'Are you sure you want to logout?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: () => signOut() },
+      { text: broadcasting ? 'End and Logout' : 'Logout', style: 'destructive', onPress: completeLogout },
     ]);
   };
 
