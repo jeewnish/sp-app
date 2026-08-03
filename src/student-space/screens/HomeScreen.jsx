@@ -42,17 +42,21 @@ export default function HomeScreen({ navigation }) {
         />
       }
     >
-      {/* ── Green Header Band ── */}
+      {/* Academic Gold elevated header */}
       <View style={[styles.header, { paddingTop: insets.top + Spacing.md }]}>
-        <Text selectable style={styles.instLabel}>
-          Sabaragamuwa University of Sri Lanka / Faculty of Computing
-        </Text>
+        <View style={styles.brandRow}>
+          <Text selectable style={styles.instLabel}>SUSL • FOC</Text>
+          <View style={styles.brandDivider} />
+          <Text selectable style={styles.productLabel}>SMARTPRESENCE</Text>
+        </View>
 
-        <Text style={styles.hello}>Hello</Text>
-        <View style={styles.nameRow}>
-          <Text selectable style={styles.name}>
-            {authSpaceUser.firstName || 'Student'}!
-          </Text>
+        <View style={styles.headerContent}>
+          <View style={styles.greetingStack}>
+            <Text selectable style={styles.hello}>Welcome Back,</Text>
+            <Text selectable style={styles.name}>
+              {authSpaceUser.firstName || 'Student'}!
+            </Text>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open profile settings"
@@ -124,49 +128,67 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
   },
   header: {
-    backgroundColor: Colors.headerGreen,
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.xl,
+    backgroundColor: Colors.elevatedSurface,
+    paddingHorizontal: 20,
+    paddingBottom: Spacing.lg,
+    borderBottomWidth: 3,
+    borderBottomColor: Colors.present,
   },
-  nameRow: {
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.lg,
+  },
+  instLabel: {
+    fontFamily: 'Lato_700Bold',
+    fontSize: 12,
+    color: Colors.primaryAccent,
+  },
+  brandDivider: {
+    width: 1,
+    height: 16,
+    backgroundColor: Colors.border,
+  },
+  productLabel: {
+    fontFamily: 'Lato_700Bold',
+    fontSize: 10,
+    letterSpacing: 1.5,
+    color: '#595E5C',
+  },
+  headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.md,
   },
-  instLabel: {
-    ...Typography.caption,
-    color: 'rgba(253,253,253,0.85)',
-    fontSize: 11,
-    lineHeight: 16,
-    textAlign: 'right',
-    alignSelf: 'flex-end',
-    maxWidth: '82%',
-    marginBottom: Spacing.md,
+  greetingStack: {
+    flex: 1,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: Colors.secondarySurface,
+    width: 52,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: 'rgba(230, 193, 139, 0.18)',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'rgba(253,253,253,0.7)',
+    borderColor: Colors.secondaryAccent,
   },
   avatarPressed: {
     opacity: 0.72,
     transform: [{ scale: 0.97 }],
   },
   hello: {
-    ...Typography.bodyLarge,
-    color: Colors.primaryBackground,
+    ...Typography.h1,
+    color: Colors.primaryText,
+    lineHeight: 42,
   },
   name: {
     ...Typography.h1,
-    color: Colors.primaryBackground,
-    flex: 1,
+    color: Colors.primaryAccent,
+    lineHeight: 42,
   },
   body: {
     padding: Spacing.md,

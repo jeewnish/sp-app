@@ -81,6 +81,8 @@ export const courseApi = {
   getById: (id) => apiClient.get(`/courses/${id}`).then((r) => r.data),
   /** POST /courses  (Lecturer) */
   create: (body) => apiClient.post('/courses', body).then((r) => r.data),
+  assignToMe: (id) => apiClient.put(`/courses/${id}/assignment`).then((r) => r.data),
+  removeFromMe: (id) => apiClient.delete(`/courses/${id}/assignment`),
 };
 
 // ─── Enrollments ─────────────────────────────────────────────────────────────
@@ -99,6 +101,8 @@ export const sessionApi = {
   end: (id) => apiClient.post(`/sessions/${id}/end`).then((r) => r.data),
   /** GET /sessions/:id */
   get: (id) => apiClient.get(`/sessions/${id}`).then((r) => r.data),
+  /** GET /sessions/active/mine  (Lecturer) */
+  getMineActive: () => apiClient.get('/sessions/active/mine').then((r) => r.data),
   /** GET /sessions/:id/roster  (Lecturer) */
   getRoster: (id) => apiClient.get(`/sessions/${id}/roster`).then((r) => r.data),
 };

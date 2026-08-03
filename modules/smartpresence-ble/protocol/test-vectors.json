@@ -1,0 +1,5 @@
+[
+  { "sessionSecret": "secret", "epochSeconds": 1700000000, "token": "0F61" },
+  { "sessionSecret": "ABC123", "epochSeconds": 1, "token": "0D85" },
+  { "sessionSecret": "smart-presence-secret", "epochSeconds": 4294967295, "token": "621C" }
+]

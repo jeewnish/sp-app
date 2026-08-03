@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,21 +7,49 @@ import {
   Image,
   Alert,
   Pressable,
+  Linking,
+  AppState,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 import GreenHeader from '../../components/common/GreenHeader';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import { useMyCourses } from '../hooks/useLecturerHome';
 import { useRoster } from '../hooks/useRoster';
-import { useSession } from '../hooks/useSession';
+import { SESSION_PHASES, useSession } from '../hooks/useSession';
 import { Colors, Typography, Spacing, Radii } from '../../theme';
 
 export default function BroadcastScreen() {
   const coursesQuery = useMyCourses();
   const courses = coursesQuery.data ?? [];
   const [selectedCourseId, setSelectedCourseId] = useState(null);
-  const { activeSession, isBroadcasting, startSession, stopSession, loading } = useSession();
-  const rosterQuery = useRoster(activeSession?.id ?? null);
+  const {
+    activeSession,
+    isBroadcasting,
+    startSession,
+    stopSession,
+    loading,
+    recoverableSessions,
+    recovering,
+    resumeSession,
+    endRecoveredSession,
+    refreshActiveSessions,
+    phase,
+    error,
+    errorCode,
+    rollbackError,
+  } = useSession();
+  const rosterQuery = useRoster(activeSession?.id ?? null, isBroadcasting);
+  const [appState, setAppState] = useState(AppState.currentState);
+
+  useFocusEffect(useCallback(() => {
+    refreshActiveSessions().catch(() => undefined);
+  }, [refreshActiveSessions]));
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', setAppState);
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     if (!selectedCourseId && courses[0]?.id) {
@@ -29,7 +57,8 @@ export default function BroadcastScreen() {
     }
   }, [courses, selectedCourseId]);
 
-  const course = courses.find((item) => item.id === selectedCourseId) ?? null;
+  const displayedCourseId = activeSession?.courseId ?? selectedCourseId;
+  const course = courses.find((item) => item.id === displayedCourseId) ?? null;
 
   const handleBroadcast = async () => {
     if (!course) {
@@ -40,12 +69,26 @@ export default function BroadcastScreen() {
     try {
       if (isBroadcasting) {
         await stopSession();
+        await rosterQuery.refetch();
         Alert.alert('Session ended', 'The attendance broadcast has stopped.');
       } else {
         await startSession(course.id);
       }
     } catch (error) {
       Alert.alert('Broadcast failed', error.message);
+    }
+  };
+
+  const handleRecovered = async (session, action) => {
+    try {
+      if (action === 'resume') {
+        setSelectedCourseId(session.courseId);
+        await resumeSession(session);
+      } else {
+        await endRecoveredSession(session);
+      }
+    } catch (error) {
+      Alert.alert('Session recovery failed', error.message);
     }
   };
 
@@ -59,29 +102,59 @@ export default function BroadcastScreen() {
         contentContainerStyle={styles.content}
       >
         {!isBroadcasting ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.courseOptions}
-          >
-            {courses.map((item) => {
-              const selected = item.id === selectedCourseId;
-              return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => setSelectedCourseId(item.id)}
-                  style={[styles.courseChip, selected && styles.courseChipSelected]}
-                >
-                  <Text
-                    selectable
-                    style={[styles.courseChipText, selected && styles.courseChipTextSelected]}
+          <>
+            {recoverableSessions.length > 0 ? (
+              <View style={styles.recoveryPanel}>
+                <Text style={styles.recoveryTitle}>Existing active sessions</Text>
+                <Text style={styles.recoveryHint}>
+                  Select the session you want to resume or end. No session is chosen automatically.
+                </Text>
+                {recoverableSessions.map((session) => (
+                  <View key={session.id} style={styles.recoveryRow}>
+                    <View style={styles.recoveryDescription}>
+                      <Text style={styles.recoveryLabel}>
+                        {session.courseCode} · {session.courseName} · #{session.id}
+                      </Text>
+                      <Text style={styles.recoveryTime}>
+                        {session.startedAt
+                          ? new Date(session.startedAt).toLocaleString()
+                          : 'Start time unavailable'}
+                      </Text>
+                    </View>
+                    <Pressable onPress={() => handleRecovered(session, 'resume')} style={styles.recoveryAction}>
+                      <Text style={styles.recoveryActionText}>Resume</Text>
+                    </Pressable>
+                    <Pressable onPress={() => handleRecovered(session, 'end')} style={styles.endAction}>
+                      <Text style={styles.endActionText}>End</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.courseOptions}
+            >
+              {courses.map((item) => {
+                const selected = item.id === selectedCourseId;
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => setSelectedCourseId(item.id)}
+                    style={[styles.courseChip, selected && styles.courseChipSelected]}
                   >
-                    {item.courseCode}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+                    <Text
+                      selectable
+                      style={[styles.courseChipText, selected && styles.courseChipTextSelected]}
+                    >
+                      {item.courseCode}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </>
         ) : null}
 
         <View style={styles.radarArea}>
@@ -94,6 +167,21 @@ export default function BroadcastScreen() {
           <Text selectable style={styles.metricValue}>
             {rosterQuery.data?.presentCount ?? 0}
           </Text>
+          <Text style={styles.phaseText}>
+            {phaseLabel(phase, isBroadcasting && appState !== 'active')}
+          </Text>
+          {isBroadcasting ? (
+            <Text style={styles.backgroundHint}>
+              Broadcasting continues while minimized or locked. Keep the persistent notification enabled.
+            </Text>
+          ) : null}
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          {rollbackError ? <Text style={styles.errorText}>{rollbackError}</Text> : null}
+          {errorCode === 'PERMISSION_DENIED' ? (
+            <Pressable onPress={() => Linking.openSettings()} style={styles.settingsAction}>
+              <Text style={styles.settingsActionText}>Open Settings</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <View style={styles.sheet}>
@@ -120,8 +208,8 @@ export default function BroadcastScreen() {
           <PrimaryButton
             label={isBroadcasting ? 'Stop Broadcast' : 'Start Broadcast'}
             onPress={handleBroadcast}
-            loading={loading}
-            disabled={!course}
+            loading={loading || recovering}
+            disabled={!course || loading || recovering}
             style={[styles.action, isBroadcasting && styles.stopAction]}
           />
         </View>
@@ -152,6 +240,24 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingHorizontal: 20,
   },
+  recoveryPanel: {
+    marginHorizontal: 20,
+    marginBottom: Spacing.md,
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    borderRadius: Radii.card,
+    backgroundColor: Colors.elevatedSurface,
+  },
+  recoveryTitle: { ...Typography.h3 },
+  recoveryHint: { ...Typography.caption },
+  recoveryRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  recoveryDescription: { flex: 1 },
+  recoveryLabel: { ...Typography.bodyMedium },
+  recoveryTime: { ...Typography.caption, marginTop: 2 },
+  recoveryAction: { padding: Spacing.sm, borderRadius: Radii.full, backgroundColor: Colors.primaryAccent },
+  recoveryActionText: { ...Typography.caption, color: Colors.elevatedSurface },
+  endAction: { padding: Spacing.sm },
+  endActionText: { ...Typography.caption, color: Colors.absent },
   courseChip: {
     backgroundColor: Colors.elevatedSurface,
     borderWidth: 1,
@@ -194,6 +300,30 @@ const styles = StyleSheet.create({
     fontSize: 48,
     fontVariant: ['tabular-nums'],
   },
+  phaseText: {
+    ...Typography.bodyMedium,
+    color: Colors.primaryAccent,
+    marginTop: Spacing.sm,
+  },
+  backgroundHint: {
+    ...Typography.caption,
+    textAlign: 'center',
+    marginTop: Spacing.sm,
+    paddingHorizontal: Spacing.xl,
+  },
+  errorText: {
+    ...Typography.caption,
+    color: Colors.absent,
+    textAlign: 'center',
+    marginTop: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+  },
+  settingsAction: { marginTop: Spacing.sm, padding: Spacing.sm },
+  settingsActionText: {
+    ...Typography.bodyMedium,
+    color: Colors.primaryAccent,
+    fontFamily: 'Lato_700Bold',
+  },
   sheet: {
     backgroundColor: Colors.elevatedSurface,
     borderTopLeftRadius: 24,
@@ -226,3 +356,19 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.absent,
   },
 });
+
+function phaseLabel(phase, background) {
+  if (background) return 'Background broadcasting';
+  return {
+    [SESSION_PHASES.IDLE]: 'Ready to broadcast',
+    [SESSION_PHASES.CHECKING_BLUETOOTH]: 'Checking Bluetooth',
+    [SESSION_PHASES.PERMISSION_REQUIRED]: 'Permission required',
+    [SESSION_PHASES.BLUETOOTH_DISABLED]: 'Bluetooth disabled — turn it on to continue',
+    [SESSION_PHASES.ADVERTISING_UNSUPPORTED]: 'Advertising unsupported',
+    [SESSION_PHASES.STARTING_BACKEND]: 'Starting backend session',
+    [SESSION_PHASES.STARTING_ADVERTISING]: 'Starting Bluetooth advertising',
+    [SESSION_PHASES.BROADCASTING]: 'Broadcasting',
+    [SESSION_PHASES.STOPPING]: 'Stopping',
+    [SESSION_PHASES.RECOVERY_REQUIRED]: 'Recovery required',
+  }[phase] ?? 'Ready';
+}

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { attendanceApi } from '../../config/api';
 import { getDeviceIdentity } from '../../services/deviceIdentity';
+import { apiErrorMessage } from '../../services/errors';
 
 /**
  * Handles the 3-step attendance check-in flow:
@@ -14,8 +15,14 @@ export function useAttendanceCheckIn() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const inFlight = useRef(false);
 
   const checkIn = async ({ sessionId, token, rssi, timestamp }) => {
+    if (inFlight.current) throw new Error('Attendance check-in is already in progress.');
+    if (!Number.isInteger(timestamp) || timestamp < 0 || timestamp > 0xffffffff) {
+      throw new Error('The BLE timestamp is invalid. Wait for a fresh lecturer broadcast.');
+    }
+    inFlight.current = true;
     setLoading(true);
     setError(null);
     setSuccess(null);
@@ -45,11 +52,15 @@ export function useAttendanceCheckIn() {
       setSuccess(result);
       return result;
     } catch (e) {
-      const msg =
-        e?.response?.data?.message ?? e?.message ?? 'Check-in failed';
+      const msg = apiErrorMessage(e, {
+        network: 'Network unavailable. Your attendance was not submitted.',
+        authentication: 'Your sign-in or attendance token is no longer valid.',
+        server: 'Check-in failed.',
+      });
       setError(msg);
       throw new Error(msg);
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   };

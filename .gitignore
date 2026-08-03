@@ -11,6 +11,7 @@ node_modules/
 
 # Expo
 .expo/
+.expo-validation-export/
 dist/
 web-build/
 expo-env.d.ts
