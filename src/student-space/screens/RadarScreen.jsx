@@ -18,7 +18,12 @@ import {
   stopStudentScanning,
 } from '../../services/bleAttendance';
 import { apiErrorMessage } from '../../services/errors';
-import { isFreshBlePacket, rssiToPercent } from '../../services/bleProtocol';
+import {
+  BLE_MIN_CHECKIN_RSSI,
+  isFreshBlePacket,
+  rssiToPercent,
+  selectStrongestFreshPacket,
+} from '../../services/bleProtocol';
 import { Colors, Typography, Spacing, Radii } from '../../theme';
 
 export default function RadarScreen() {
@@ -32,6 +37,7 @@ export default function RadarScreen() {
   const detailCache = useRef(new Map());
   const resolving = useRef(new Set());
   const latestPackets = useRef(new Map());
+  const selection = useRef(null);
   const { checkIn, loading, error } = useAttendanceCheckIn();
 
   useEffect(() => {
@@ -73,11 +79,15 @@ export default function RadarScreen() {
     const packetSubscription = addAdvertisementListener((packet) => {
       if (!mounted || !isFreshBlePacket(packet)) return;
       latestPackets.current.set(packet.sessionId, packet);
-      const cached = detailCache.current.get(packet.sessionId);
+      const chosen = selectStrongestFreshPacket(latestPackets.current.values(), selection.current);
+      selection.current = chosen.selection;
+      const selectedPacket = chosen.packet;
+      if (!selectedPacket) return;
+      const cached = detailCache.current.get(selectedPacket.sessionId);
       if (cached) {
-        setDetectedSession({ ...cached, ...packet, signalStrength: rssiToPercent(packet.rssi) });
+        setDetectedSession({ ...cached, ...selectedPacket, signalStrength: rssiToPercent(selectedPacket.rssi) });
         setScanError(null); setScanErrorCode(null);
-      } else resolveDetails(packet);
+      } else resolveDetails(selectedPacket);
     });
     const errorSubscription = addBleErrorListener((nativeError) => {
       if (nativeError.operation === 'scan' && mounted) {
@@ -119,6 +129,7 @@ export default function RadarScreen() {
     }, 1000);
     return () => {
       mounted = false;
+      latestPackets.current.clear(); selection.current = null;
       packetSubscription.remove(); errorSubscription.remove(); appStateSubscription.remove();
       clearInterval(expiryTimer);
       stop();
@@ -136,6 +147,11 @@ export default function RadarScreen() {
     const frozenPacket = { ...detectedSession };
     if (!isFreshBlePacket(frozenPacket)) {
       setScanError('The BLE packet expired. Wait for a fresh broadcast.');
+      return;
+    }
+    if (frozenPacket.rssi < BLE_MIN_CHECKIN_RSSI) {
+      setScanError('The Bluetooth signal is too weak. Move closer to the lecturer and try again.');
+      setScanErrorCode('LOW_RSSI');
       return;
     }
     setCheckingIn(true);
@@ -172,6 +188,7 @@ export default function RadarScreen() {
   };
 
   const sessionDetected = Boolean(detectedSession && isFreshBlePacket(detectedSession));
+  const signalTooWeak = sessionDetected && detectedSession.rssi < BLE_MIN_CHECKIN_RSSI;
   return (
     <View style={styles.screen}>
       <GreenHeader title={sessionDetected ? 'Session detected' : 'Scanning…'} />
@@ -180,6 +197,9 @@ export default function RadarScreen() {
         {sessionDetected ? (
           <>
             <Text selectable style={styles.pctLabel}>{detectedSession.signalStrength}%</Text>
+            {signalTooWeak ? (
+              <Text selectable style={styles.signalError}>Signal too weak. Move closer to check in.</Text>
+            ) : null}
             <Text selectable style={styles.pctCaption}>Signal strength · {detectedSession.rssi} dBm</Text>
           </>
         ) : (
@@ -212,7 +232,7 @@ export default function RadarScreen() {
                 label={loading || checkingIn ? 'Verifying…' : 'Check Attendance'}
                 onPress={handleCheckAttendance}
                 loading={loading || checkingIn}
-                disabled={!isFreshBlePacket(detectedSession)}
+                disabled={!isFreshBlePacket(detectedSession) || signalTooWeak}
                 style={styles.btn}
               />
             </StandardCard>
@@ -232,6 +252,7 @@ const styles = StyleSheet.create({
   scanArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: Spacing.xl, paddingHorizontal: Spacing.lg },
   pctLabel: { ...Typography.metricValue, fontSize: 28, marginTop: Spacing.xl },
   pctCaption: { ...Typography.caption, marginTop: 4, textAlign: 'center' },
+  signalError: { ...Typography.captionBold, color: Colors.absent, marginTop: Spacing.sm, textAlign: 'center' },
   waitingTitle: { ...Typography.h3, marginTop: Spacing.xl },
   settingsAction: { marginTop: Spacing.sm, padding: Spacing.sm },
   settingsActionText: { ...Typography.bodyMedium, color: Colors.primaryAccent, fontFamily: 'Lato_700Bold' },

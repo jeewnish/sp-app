@@ -1,729 +1,318 @@
-# SmartPresence — Lecturer Side UI Documentation (V2)
+# SmartPresence — Student Side UI Documentation
 
-> Design system reference: **Academic Gold / Minimal Academic Corporate**
->
-> This version aligns the Lecturer experience with the Student experience to ensure both applications feel like one cohesive product.
->
-> Typefaces: **Playfair Display** (titles & metrics) · **Lato** (functional content)
->
-> Core Accent: `#F6A242`
->
-> Success / Active: `#4E8D63`
->
-> Background: `#FDFDFD`
->
-> Surface: `#FFFFFF`
+> Design system reference: **Academic Gold / Minimal Academic Corporate (Updated)**
+> 
+> Typefaces: **Playfair Display** (titles & key metrics with tabular alignment) · **Lato** (all functional content)
+> 
+> Core Accent: `#F6A242` · Background: `#FDFDFD` · Surface: `#FFFFFF` · Secondary Text: `#595E5C`
 
----
+icon path - assets\icons
 
-# Assets
+font path - assets\font
 
-```text
-icons          → assets/icons
-fonts          → assets/font
-animated icons → assets/animated-icons
-```
+animated icon for radar page - assets\animated-icons
 
----
+## Navigation Bar
 
-# Navigation Bar
+The student app uses a persistent bottom navigation bar present on every screen.
 
-The lecturer application uses the exact same navigation system as the student application.
+**Visual Treatment**
 
-## Visual Treatment
+- Background: `#FDFDFD` (Primary Background)
 
-* Background: `#FDFDFD`
-* Active icon + label: `#F6A242`
-* Inactive icon + label: `#BAC0BE`
-* Font: Lato 500, 12px
-* Height: Standard mobile navigation height (~56px)
-* Shadow: `0px 4px 12px` with 5% opacity
+- Active item icon + label: `#F6A242` (Primary Accent gold)
 
-## Tabs
+- Inactive item icon + label: `#595E5C` (Secondary Text — updated for WCAG AA compliance)
 
-| Tab | Icon     | Label     |
-| --- | -------- | --------- |
-| 1   | Home     | Home      |
-| 2   | Roster   | Roster    |
-| 3   | Radar    | Broadcast |
-| 4   | Bell     | Alerts    |
-| 5   | Settings | Settings  |
+- Font: Lato, Caption weight (500), 12px
 
----
+- Height: standard mobile nav height (~56px); elevated above content by a subtle interactive layer shadow (`0px 4px 12px`, 5% opacity of `#3C3D48`)
 
-# Screen 1 — Home
+**Tab Items (left → right)**
 
-## Purpose
+| **Tab** | **Icon** | **Label**                    |
+| ------- | -------- | ---------------------------- |
+| 1       | home     | Home                         |
+| 2       | Book-alt | Courses                      |
+| 3       | Radar    | *(active check — icon only)* |
+| 4       | Bell     | Alerts                       |
+| 5       | Settings | Settings                     |
 
-Provides lecturers with an overview of today's lectures and attendance performance.
+## Screen 1 — Home
 
----
+*Note: All data must be fed dynamically from the backend services.*
 
-## Header Zone
+### Purpose
 
-Uses the same institutional header style as the Student Home screen.
+The primary dashboard for students. Gives an immediate view of today's lecture schedule and current attendance percentages per course.
 
-### Layout
+### Layout Structure
 
-Background:
+**Header Zone**
 
-```text
-#4E8D63
-```
+- **Background Surface:** `#FFFFFF` (Elevated Surface) providing a clean, spacious academic corporate layout.
 
-Left section:
+- **Left Column Layout:**
+  
+  - **Top Row (Branding Block):**
+    
+    - Institution Monogram: `"SUSL • FOC"` — Lato SemiBold, 12px, `#F6A242` (Primary Accent Gold).
+    
+    - Separation Divider: Vertical hairline divider (1px width), color `#BAC0BE`.
+    
+    - Product Title: `"SMARTPRESENCE"` — Lato Bold, 10px, letter-spacing / tracking: 0.15em, color `#595E5C` (Secondary Text).
+  
+  - **Main Greeting Stack:**
+    
+    - Greeting Prefix: `"Welcome Back,"` — Playfair Display, H1 (700, 36px), color `#3C3D48`.
+    
+    - User Identity: `"Nadun!"` (or dynamic name) — Rendered on a fresh baseline directly underneath, Playfair Display, H1 (700, 36px), color `#F6A242` (Primary Accent Gold).
 
-```text
-Faculty of Computing
-Sabaragamuwa University of Sri Lanka
-```
+- **Right Column Layout:**
+  
+  - Profile Avatar Container: Continuous smooth squircle (squared circle) layout frame, ~52px diameter, border-radius: 12px.
+  
+  - Container Background: Very light background tint of `#E6C18B` (Secondary Accent Gold).
+  
+  - Container Border: 2px solid `#E6C18B`.
+  
+  - Inner Asset: Centered dark grey user icon silhouette (`#3C3D48`).
 
-Typography:
+- **Bottom Boundary Anchor:**
+  
+  - Active State Rule: A clean, horizontal accent strip (3px height) using `#4E8D63` (Present Green) running edge-to-edge underneath the header element. This anchors the workspace layout while serving as a passive indicator of a live, active application state.
 
-* Institution label: Lato 12px
-* Color: `#FDFDFD`
+**Section 1 — Today's Lectures**
 
-Greeting:
+- Section heading: `"Today's lectures"` — Playfair Display, H2 (600, 24px), `#3C3D48`
 
-```text
-Hello
-Dr. Shantha!
-```
+- Right-aligned date: `"2026/05/05"` — Lato, Body Medium (14px), `#595E5C` (Secondary Text)
 
-Typography:
+- Container: Standard Card — `#FFFFFF` background, `1px solid #E8E8E7` border, `8px` standard radius, 20px side margins
 
-* Hello → Lato 16px
-* Lecturer Name → Playfair Display 36px
+- Each lecture row (Two Columns):
+  
+  - Left: Course code + name (e.g., `IS31000 Web application`) — Lato, Body Medium (14px), `#3C3D48`
+  
+  - Right: Time (e.g., `08:00 A.M.`) — Lato, Body Medium (14px), `#3C3D48`
 
-Right section:
+- Row rhythm: 16px vertical spacing (2 × 8px base grid)
 
-* Circular Avatar
-* Diameter: 56px
-* Border Radius: 9999px
+**Section 2 — Attendance of Today's Lectures**
 
----
+- Section heading: `"Attendance of Today's lectures"` — Playfair Display, H2 (600, 24px), `#3C3D48`
 
-## Section 1 — Today's Lectures
+- Each course appears as an individual **Highlight Card**:
+  
+  - Background: Very light tint of `#E6C18B` (Secondary Accent)
+  
+  - Border: `1px solid #E8E8E7`, `8px` standard radius
+  
+  - Course label: `IS31000 WEB APPLICATION` — Lato, Labels (500), `#3C3D48`, uppercase
+  
+  - Percentage value: e.g., `95%`, `45%` — Playfair Display, Metric Value (700), `#F6A242`, right-aligned. Enforce `font-variant-numeric: lining-nums tabular-nums` in CSS for alignment stability
+  
+  - Progress bar:
+    
+    - Track: `#E8E8E7` (Secondary Surface)
+    
+    - Fill: Dynamic color mapping based on threshold:
+      
+      - Healthy (≥75%): `#4E8D63` (Present Green)
+      
+      - At Risk (<75%): `#C05A5A` (Absent Red)
+    
+    - Bar height: ~6px, full-radius pill shape (`border-radius: 9999px`)
 
-### Heading
+- Card spacing: 8px vertical gap
 
-```text
-Today's Lectures
-```
+## Screen 2 — Courses (Attendance of Lectures — Full List)
 
-Playfair Display
+### Purpose
 
-24px
+A dedicated full-screen view of the student's cumulative attendance across all enrolled courses.
 
-### Lecture Card
+### Layout Structure
 
-Each lecture appears inside a Standard Card.
+**Navigation Header**
 
-Card Style:
+- Background Surface: `#FFFFFF` (Elevated Surface)
 
-```text
-Background: #FFFFFF
-Border: 1px solid #E8E8E7
-Radius: 12px
-```
+- Layout Components:
+  
+  - Back arrow (`←`) — Playfair Display, H2 (600, 24px), `#3C3D48`
+  
+  - Page title: `"Attendance of lectures"` — Playfair Display H1 (700, 36px), `#3C3D48`
 
-Content:
+- **Bottom Boundary Anchor:**
+  
+  - Active State Rule: A clean, horizontal accent strip (3px height) using `#4E8D63` (Present Green) running edge-to-edge underneath the header element to anchor the workspace layout uniformly.
 
-```text
-IS31000 Web Application
-08:00 A.M.
-Hall Z9
-58 Students
-```
+**Course Attendance List**
 
-Layout:
+- Background: `#FDFDFD` (Primary Background)
 
-Left:
+- Each course entry is presented as a **Highlight Card**:
+  
+  - Background: Light `#E6C18B` tint, `1px solid #E8E8E7` border, `8px` standard radius
+  
+  - Course label: `IS31000 WEB APPLICATION` — Lato, Labels (500, uppercase), `#3C3D48`
+  
+  - Percentage: Right-aligned, Playfair Display Metric Value (700), `#F6A242` (`lining-nums tabular-nums` styling enabled)
+  
+  - Progress bar: `#E8E8E7` track. Fill scales dynamically to `#4E8D63` (Green) or `#C05A5A` (Red) according to the 75% system standard
 
-* Course Name
-* Hall
+- Card spacing: 8px vertical gap
 
-Right:
+## Screen 3 — Radar (BLE Scanning / Mark Attendance)
 
-* Time
-* Student Count
+### Purpose
 
----
+The student's active attendance marking interface mapping localized hardware handshakes via Bluetooth.
 
-## Section 2 — Attendance Overview
+### Layout Structure
 
-### Heading
+**Header Strip**
 
-```text
-Attendance Overview
-```
+- Background Surface: `#FFFFFF` (Elevated Surface)
 
-Playfair Display
+- Layout Components:
+  
+  - Back arrow (`←`)
+  
+  - Page title: `"Scanning..."` — Playfair Display H1 (700, 36px), `#3C3D48`
 
-24px
+- **Bottom Boundary Anchor:**
+  
+  - Active State Rule: A clean, horizontal accent strip (3px height) using `#4E8D63` (Present Green) running edge-to-edge underneath the header element to anchor the workspace layout uniformly.
 
-### Attendance Cards
+**Scanning Animation Area**
 
-Uses the exact same card pattern used in Student Attendance Cards.
+- White background zone occupying ~55% of screen height
 
-Card Content:
+- Central Bluetooth icon rendered in deep green (`#4E8D63`), ~48px
 
-```text
-IS31000 WEB APPLICATION
+- Concentric ring animation expanding outward from the icon using `#4E8D63` with decreasing opacity steps
 
-92%
+- Bottom-right corner: Current overarching context rate metric (e.g., `95%`) — Playfair Display Metric Value (700), `#F6A242`
 
-██████████████████░░
-```
+**Session Info Card** (Slides up smoothly via animation from base layer)
 
-### Progress Bar
+- Standard Card: `#FFFFFF` background, `1px solid #E8E8E7`, `8px` standard radius, 16px inner padding
 
-Track:
+- Info rows with icons:
+  
+  - 👤 `Prof. Shantha Bandara` — Lato, Body Medium (14px), `#3C3D48`
+  
+  - 📖 `IS31000 Web application` — Lato, Body Medium (14px), `#3C3D48`
+  
+  - 🏛 `Z9 Hall` — Lato, Body Medium (14px), `#3C3D48`
 
-```text
-#E8E8E7
-```
+- **Check Attendance Button**
+  
+  - Style: **Secondary Button** — Transparent background, border `2px solid #F6A242`, text `#F6A242`, Lato SemiBold, `8px` radius
+  
+  - Action: Tapping requests secure localized biometrics validation (Face ID or Fingerprint API) before submitting payload verification.
 
-Fill Colours:
+## Screen 4 — Notifications
 
-| Attendance | Colour  |
-| ---------- | ------- |
-| 90%+       | #4E8D63 |
-| 75–89%     | #F6A242 |
-| Below 75%  | #C05A5A |
+### Purpose
 
-Metric Typography:
+Chronological record ledger logging verification timestamps and absence tracking warnings.
 
-* Playfair Display
-* 700 Weight
-* Gold `#F6A242`
+### Layout Structure
 
----
+**Header Strip**
 
-# Screen 2 — Roster
+- Background Surface: `#FFFFFF` (Elevated Surface)
 
-## Purpose
+- Layout Components:
+  
+  - Back arrow (`←`)
+  
+  - Page title: `"Notifications"` — Playfair Display H1 (700, 36px), `#3C3D48`
 
-Displays attendance records for all students in a selected lecture.
+- **Bottom Boundary Anchor:**
+  
+  - Active State Rule: A clean, horizontal accent strip (3px height) using `#4E8D63` (Present Green) running edge-to-edge underneath the header element to anchor the workspace layout uniformly.
 
----
+**Notification List Data**
 
-## Header
+- Background: `#FDFDFD`
 
-Green header identical to Home.
+- To preserve the strict **70% Whitespace / 10% Accent Color** rules and avoid list-view visual exhaustion, rows utilize subtle status-colored indicators rather than full colored background matrices.
 
-Page Title:
+- Each entry uses a Standard Card: `#FFFFFF`, `1px solid #E8E8E7`, `8px` radius, 12px inner padding
 
-```text
-Roster
-```
+**Item Substructures**
 
-Playfair Display
+- Date stamp: e.g., `2026/02/02` — Lato, Caption (500, 12px), `#595E5C`
 
-36px
+- Course text: `IS31000 WEB APPLICATION` — Lato, Labels (500), `#3C3D48`, uppercase
 
----
+- Status layout treatment:
+  
+  - **Attended State:** Text reads `● ATTENDED`. Muted structural representation where the status text and leading indicator dot use the semantic green color `#4E8D63`.
+  
+  - **Absent State:** Text reads `● NOT ATTENDED`. The text and leading status indicator dot use semantic red `#C05A5A`.
 
-## Session Selector
+- Sub-text description: Uses Lato, Body Medium (14px). Colored matches text status hierarchy to distinctly pull anomalies without clouding general dashboard focus
 
-Dropdown Field
+## Screen 5 — Settings
 
-```text
-IS31000 Web Application
-```
+### Purpose
 
-Style:
+Profile status view, validation configuration, and platform escape actions.
 
-```text
-Background: #FFFFFF
-Border: 1px solid #E8E8E7
-Radius: 12px
-```
+### Layout Structure
 
----
+**Header Strip**
 
-## Session Summary Card
+- Background Surface: `#FFFFFF` (Elevated Surface)
 
-Highlight Card
+- Layout Components:
+  
+  - Back arrow (`←`)
+  
+  - Page title: `"Settings"` — Playfair Display H1 (700, 36px), `#3C3D48`
 
-Content:
+- **Bottom Boundary Anchor:**
+  
+  - Active State Rule: A clean, horizontal accent strip (3px height) using `#4E8D63` (Present Green) running edge-to-edge underneath the header element to anchor the workspace layout uniformly.
 
-```text
-Present        54
+**Profile Card Zone**
 
-Absent         03
+- Avatar: Circular element, `border-radius: 9999px`, ~80px diameter with an integrated editing badge overlay clipped bottom-right using `#F6A242`.
 
-Attendance     95%
-```
+- Name title: `"Nadun Perera"` — Lato, H3 (700, 18px), `#3C3D48`
 
-Attendance value:
+- Student ID meta: `"22CIS0200"` — Lato, Body Medium (14px), `#595E5C`
 
-* Playfair Display
-* Gold Accent
+**Form Field Cluster Container**
 
----
+- Standard Card background structure: `#FFFFFF`, `1px solid #E8E8E7`, `8px` radius.
 
-## Student Attendance List
+- **Nesting UI Depth Rule:** Because this card container uses standard surface parameters, nested input containers must adjust dynamically to ensure clarity against structural baselines.
+  
+  - **Inputs:** Background uses Tier 2 Recessed Surface `#E8E8E7` with a `1px solid #BAC0BE` border. (*If embedded filters or nested panels dictate depth changes later, background flips to `#FFFFFF` to ensure boundary edges are clean.*)
+  
+  - Fields present: **Student ID** (Placeholder: `STU-2024-XXXX`), **Email Address** (Masked values). Right-anchored icons utilize functional identifier tone `#4E8D63`.
 
-Each student appears as a card.
+**Action Hierarchy Platform Links**
 
-### Student Card
+- **Change Settings CTA:** Primary Button — Full width, background `#F6A242`, text `#FDFDFD`, Lato SemiBold, `8px` radius. Placed with a 24px top margin grid rhythm.
 
-```text
-Nadun Perera
+- **Reset Password Link:** Inline Tertiary Button style — Transparent background, `#3C3D48` text, hover/active states utilize underline decoration rules.
 
-Attendance: 95%
+- **Logout Action:** Text Button element rendered in contrasting error red (`#C05A5A`) to prevent unintended accidental destructive taps.
 
-██████████████████░░
-```
+## Cross-Screen Design Checklist
 
-Card Style:
-
-```text
-Background: #FFFFFF
-Border: 1px solid #E8E8E7
-Radius: 12px
-```
-
-Progress Bar Rules:
-
-* Same as Student App
-* Green / Gold / Red based on percentage
-
----
-
-## Add Manual Attendance
-
-Secondary Button
-
-```text
-Add Attendance Manually
-```
-
-Style:
-
-```text
-Transparent Background
-
-Border: 2px solid #F6A242
-
-Text: #F6A242
-```
-
----
-
-# Screen 3 — Broadcasting
-
-## Purpose
-
-Allows lecturers to start and manage Bluetooth attendance broadcasts.
-
----
-
-## Header Strip
-
-Background:
-
-```text
-#4E8D63
-```
-
-Title:
-
-```text
-Broadcasting...
-```
-
-Playfair Display
-
-36px
-
----
-
-## Radar Animation Area
-
-Uses:
-
-```text
-assets/animated-icons/radar.gif
-```
-
-Position:
-
-* Center Screen
-* Approximately 55% screen height
-
----
-
-## Live Session Metric
-
-Displayed below animation.
-
-```text
-Connected Students
-
-54
-```
-
-Typography:
-
-Value:
-
-* Playfair Display
-* 48px
-* Gold Accent
-
-Label:
-
-* Lato
-* 14px
-
----
-
-## Animated Session Bottom Sheet
-
-Animation:
-
-```text
-Slide Up From Bottom
-```
-
-Card Style:
-
-```text
-Background: #FFFFFF
-
-Border Radius: 24px 24px 0px 0px
-```
-
----
-
-### Session Details
-
-```text
-Course
-
-IS31000 Web Application
-
-Hall
-
-Z9 Hall
-
-Duration
-
-08:00 A.M. – 10:00 A.M.
-
-Current Attendance
-
-54 Students
-```
-
----
-
-## Action Button
-
-### Before Broadcast
-
-Primary Button
-
-```text
-Start Broadcast
-```
-
-Background:
-
-```text
-#F6A242
-```
-
-Text:
-
-```text
-#FDFDFD
-```
-
----
-
-### During Broadcast
-
-Button switches to:
-
-```text
-Stop Broadcast
-```
-
-Background:
-
-```text
-#C05A5A
-```
-
----
-
-# Screen 4 — Notifications
-
-## Purpose
-
-Provides attendance-related events and system alerts.
-
----
-
-## Header
-
-Green header consistent with Student App.
-
-Title:
-
-```text
-Notifications
-```
-
----
-
-## Notification Cards
-
-Each notification appears inside a card.
-
-Card Style:
-
-```text
-Background: #FFFFFF
-
-Border: 1px solid #E8E8E7
-
-Radius: 12px
-```
-
----
-
-### Session Completed
-
-```text
-2026/06/21
-
-IS31000 WEB APPLICATION
-
-● SESSION COMPLETED
-
-54 Students Marked Attendance
-```
-
-Status Colour:
-
-```text
-#4E8D63
-```
-
----
-
-### Warning
-
-```text
-● LOW ATTENDANCE
-```
-
-Colour:
-
-```text
-#D89A3C
-```
-
----
-
-### Failed Session
-
-```text
-● BROADCAST FAILED
-```
-
-Colour:
-
-```text
-#C05A5A
-```
-
----
-
-## Status System
-
-| Status    | Colour  |
-| --------- | ------- |
-| Completed | #4E8D63 |
-| Warning   | #D89A3C |
-| Failed    | #C05A5A |
-
----
-
-# Screen 5 — Settings
-
-## Purpose
-
-Lecturer profile management.
-
----
-
-## Header
-
-Green institutional header.
-
-Title:
-
-```text
-Settings
-```
-
----
-
-## Profile Section
-
-Centered Avatar
-
-Diameter:
-
-```text
-80px
-```
-
-Below Avatar:
-
-```text
-Dr. Shantha Bandara
-```
-
-Typography:
-
-* Lato 18px Bold
-
-Role Label:
-
-```text
-LECTURER
-```
-
-Color:
-
-```text
-#BAC0BE
-```
-
----
-
-## Information Card
-
-Read-only information.
-
-Fields:
-
-```text
-Name
-
-Email
-
-Department
-
-Staff ID
-```
-
-Card Style:
-
-```text
-Background: #FFFFFF
-
-Border: 1px solid #E8E8E7
-
-Radius: 12px
-```
-
----
-
-## Actions
-
-### Reset Password
-
-Primary Button
-
-```text
-Reset Password
-```
-
-Background:
-
-```text
-#F6A242
-```
-
----
-
-### Logout
-
-Text Button
-
-```text
-Logout
-```
-
-Color:
-
-```text
-#C05A5A
-```
-
----
-
-# Colour Summary
-
-| Element            | Colour  |
-| ------------------ | ------- |
-| Primary Background | #FDFDFD |
-| Surface            | #FFFFFF |
-| Border             | #E8E8E7 |
-| Primary Text       | #3C3D48 |
-| Secondary Text     | #BAC0BE |
-| Gold Accent        | #F6A242 |
-| Success            | #4E8D63 |
-| Warning            | #D89A3C |
-| Error              | #C05A5A |
-
----
-
-# Typography Summary
-
-| Usage          | Typeface         | Size    |
-| -------------- | ---------------- | ------- |
-| Page Titles    | Playfair Display | 36px    |
-| Section Titles | Playfair Display | 24px    |
-| Metrics        | Playfair Display | 36–48px |
-| Body Text      | Lato             | 14–16px |
-| Labels         | Lato             | 12–14px |
-| Buttons        | Lato SemiBold    | 14–16px |
-
----
-
-# Design Consistency Rule
-
-The Lecturer UI must visually feel like the Student UI.
-
-Shared Components:
-
-* Green Institutional Header
-* Attendance Cards
-* Progress Bars
-* Notification Cards
-* Bottom Sheet Animations
-* Playfair + Lato Typography
-* Navigation Bar
-* Status Colour System
-
-Only the workflow differs:
-
-```text
-Student  → Scan Bluetooth Signal
-
-Lecturer → Broadcast Bluetooth Signal
-
-Student  → View Personal Attendance
-
-Lecturer → Manage Class Attendance
-```
-
-Everything else follows a single SmartPresence design language.
+| **Token Element**      | **Value Assignment**      | **Accessibility & Core Rules**                                                           |
+| ---------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
+| **Primary Text**       | `#3C3D48`                 | Minimum contrast verified across all primary views.                                      |
+| **Secondary Text**     | `#595E5C`                 | Corrected to guarantee structural compliance over white/light surfaces.                  |
+| **Structural Borders** | `#BAC0BE` / `#E8E8E7`     | Restricted to lines and non-interactive framing nodes.                                   |
+| **Data Matrices**      | Playfair Display          | Numbers locked via `lining-nums` and `tabular-nums` formatting.                          |
+| **Dense Status Feeds** | Dot indicators            | Solid high-contrast block badges minimized in tables to protect the 70% space threshold. |
+| **Radius Settings**    | `8px` / `16px` / `9999px` | Unified structural radii constraints enforced systematically.                            |

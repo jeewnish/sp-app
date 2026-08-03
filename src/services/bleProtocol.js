@@ -3,6 +3,8 @@ export const BLE_PACKET_SIZE = 10;
 export const BLE_MIN_SESSION_ID = 1;
 export const BLE_MAX_SESSION_ID = 0xffffff;
 export const BLE_PACKET_MAX_AGE_SECONDS = 15;
+export const BLE_SELECTION_STABILITY_MS = 5000;
+export const BLE_MIN_CHECKIN_RSSI = -80;
 
 export function crc16Ccitt(value) {
   const bytes = new TextEncoder().encode(value);
@@ -62,4 +64,27 @@ export function rssiToPercent(rssi) {
 export function isFreshBlePacket(packet, nowSeconds = Math.floor(Date.now() / 1000)) {
   const age = nowSeconds - packet.timestamp;
   return age >= 0 && age <= BLE_PACKET_MAX_AGE_SECONDS;
+}
+
+export function selectStrongestFreshPacket(
+  packets,
+  currentSelection = null,
+  nowSeconds = Math.floor(Date.now() / 1000),
+  nowMillis = nowSeconds * 1000
+) {
+  const fresh = [...packets].filter((packet) => isFreshBlePacket(packet, nowSeconds));
+  if (!fresh.length) return { packet: null, selection: null };
+
+  const selected = currentSelection
+    ? fresh.find((packet) => packet.sessionId === currentSelection.sessionId)
+    : null;
+  if (selected && nowMillis - currentSelection.selectedAtMillis < BLE_SELECTION_STABILITY_MS) {
+    return { packet: selected, selection: currentSelection };
+  }
+
+  const strongest = fresh.reduce((best, packet) => packet.rssi > best.rssi ? packet : best);
+  return {
+    packet: strongest,
+    selection: { sessionId: strongest.sessionId, selectedAtMillis: nowMillis },
+  };
 }

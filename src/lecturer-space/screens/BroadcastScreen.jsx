@@ -69,6 +69,7 @@ export default function BroadcastScreen() {
     try {
       if (isBroadcasting) {
         await stopSession();
+        await rosterQuery.refetch();
         Alert.alert('Session ended', 'The attendance broadcast has stopped.');
       } else {
         await startSession(course.id);

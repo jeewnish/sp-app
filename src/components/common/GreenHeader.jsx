@@ -10,7 +10,7 @@ import SvgIcon from './SvgIcon';
 import { Colors, Typography, Spacing } from '../../theme';
 
 /**
- * Green (#4E8D63) header strip used in student screens.
+ * Elevated white screen header with the shared live-state boundary strip.
  *
  * @param {{ title: string, onBack?: () => void, rightElement?: React.ReactNode }} props
  */
@@ -31,7 +31,7 @@ export default function GreenHeader({ title, onBack, rightElement }) {
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={styles.backBtn}
           >
-            <SvgIcon name="arrowLeft" size={22} color="#FDFDFD" />
+            <SvgIcon name="arrowLeft" size={24} color={Colors.primaryText} />
           </TouchableOpacity>
         ) : null}
 
@@ -47,25 +47,27 @@ export default function GreenHeader({ title, onBack, rightElement }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.headerGreen,
-    paddingHorizontal: Spacing.md,
-    paddingBottom: Spacing.md,
+    backgroundColor: Colors.elevatedSurface,
+    paddingHorizontal: 20,
+    paddingBottom: Spacing.lg,
+    borderBottomWidth: 3,
+    borderBottomColor: Colors.present,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   backBtn: {
-    width: 32,
+    width: 40,
     alignItems: 'flex-start',
   },
   rightElement: {
     marginLeft: Spacing.sm,
   },
   title: {
-    ...Typography.pageTitle,
+    ...Typography.h1,
     color: Colors.primaryText,
-    lineHeight: 32,
+    lineHeight: 44,
     flex: 1,
     textAlign: 'left',
   },

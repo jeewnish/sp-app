@@ -1,0 +1,40 @@
+name: App CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Test and export Expo 54 app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EXPO_PUBLIC_API_BASE_URL: https://api-ci.invalid
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ci_placeholder
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.4
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run API and journey tests
+        run: npm test -- --watch=false
+
+      - name: Validate Expo SDK dependencies
+        run: npx expo-doctor
+
+      - name: Build Android production bundle
+        run: npx expo export --platform android --output-dir .expo-validation-export

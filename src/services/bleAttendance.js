@@ -1,19 +1,23 @@
-import SmartPresenceBle from '../../modules/smart-presence-ble';
+import SmartPresenceBle from '../../modules/smartpresence-ble';
 
 const ADVERTISING_START_TIMEOUT_MS = 5000;
 
 export async function ensureBleReady({ advertising = false } = {}) {
-  let capabilities = await SmartPresenceBle.getCapabilitiesAsync();
+  const role = advertising ? 'lecturer' : 'student';
+  let capabilities = await SmartPresenceBle.getCapabilities();
   if (!capabilities.supported) throw bleError('BLE_UNSUPPORTED', 'Bluetooth LE is not supported on this device.');
   if (!capabilities.scannerSupported) throw bleError('SCANNING_FAILED', 'BLE scanning is unavailable on this device.');
   if (advertising && !capabilities.advertiserSupported) {
     throw bleError('ADVERTISING_UNSUPPORTED', 'This device cannot advertise Bluetooth LE attendance sessions.');
   }
-  if (!capabilities.permissionsGranted) {
-    await SmartPresenceBle.requestPermissionsAsync();
-    capabilities = await SmartPresenceBle.getCapabilitiesAsync();
+  const hasRolePermissions = () => advertising
+    ? capabilities.advertisingPermissionsGranted
+    : capabilities.permissionsGranted;
+  if (!hasRolePermissions()) {
+    await SmartPresenceBle.requestPermissions(role);
+    capabilities = await SmartPresenceBle.getCapabilities();
   }
-  if (!capabilities.permissionsGranted) throw bleError('PERMISSION_DENIED', 'Bluetooth, Nearby Devices, location, and notification permissions are required.');
+  if (!hasRolePermissions()) throw bleError('PERMISSION_DENIED', 'Bluetooth, Nearby Devices, location, and notification permissions are required.');
   if (advertising && !capabilities.notificationPermissionGranted) {
     throw bleError('PERMISSION_DENIED', 'Allow notifications so broadcasting can continue in the background.');
   }
@@ -27,7 +31,7 @@ export async function startLecturerAdvertising(session) {
     throw bleError('ADVERTISING_FAILED', 'The owned active session is missing its BLE credentials.');
   }
 
-  const existingState = await SmartPresenceBle.getAdvertisingStateAsync();
+  const existingState = await SmartPresenceBle.getAdvertisingState();
   if (existingState.advertising && existingState.sessionId === session.id) return existingState;
 
   await new Promise((resolve, reject) => {
@@ -41,7 +45,7 @@ export async function startLecturerAdvertising(session) {
       errorSubscription.remove();
       callback(value);
     };
-    const stateSubscription = SmartPresenceBle.addListener('onAdvertisingState', (state) => {
+    const stateSubscription = SmartPresenceBle.addListener('onAdvertisingStateChanged', (state) => {
       if (state.advertising && state.sessionId === session.id) finish(resolve);
     });
     const errorSubscription = SmartPresenceBle.addListener('onBleError', (error) => {
@@ -51,15 +55,15 @@ export async function startLecturerAdvertising(session) {
       () => finish(reject, new Error('BLE advertising did not start in time.')),
       ADVERTISING_START_TIMEOUT_MS
     );
-    SmartPresenceBle.startAdvertisingAsync(session.id, session.sessionSecret)
+    SmartPresenceBle.startAdvertising({ sessionId: session.id, sessionSecret: session.sessionSecret })
       .catch((error) => finish(reject, error));
   });
 }
 
-export const stopLecturerAdvertising = () => SmartPresenceBle.stopAdvertisingAsync();
-export const getAdvertisingState = () => SmartPresenceBle.getAdvertisingStateAsync();
-export const startStudentScanning = () => SmartPresenceBle.startScanningAsync();
-export const stopStudentScanning = () => SmartPresenceBle.stopScanningAsync();
+export const stopLecturerAdvertising = () => SmartPresenceBle.stopAdvertising();
+export const getAdvertisingState = () => SmartPresenceBle.getAdvertisingState();
+export const startStudentScanning = () => SmartPresenceBle.startScanning();
+export const stopStudentScanning = () => SmartPresenceBle.stopScanning();
 
 export function addAdvertisementListener(listener) {
   return SmartPresenceBle.addListener('onAdvertisement', listener);

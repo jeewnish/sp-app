@@ -17,6 +17,13 @@ import expo.modules.interfaces.permissions.Permissions
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.records.Field
+import expo.modules.kotlin.records.Record
+
+class AdvertisingOptions : Record {
+  @Field var sessionId: Int = 0
+  @Field var sessionSecret: String = ""
+}
 
 class SmartPresenceBleModule : Module() {
   private var scanCallback: ScanCallback? = null
@@ -27,23 +34,27 @@ class SmartPresenceBleModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("SmartPresenceBle")
     Constant("SERVICE_UUID") { SmartPresenceBleAdvertisingService.SERVICE_UUID }
-    Events("onAdvertisement", "onBleError", "onAdvertisingState")
+    Events("onAdvertisement", "onBleError", "onAdvertisingStateChanged")
 
-    OnCreate { SmartPresenceBleEventBus.listener = { name, body -> sendEvent(name, body) } }
+    OnCreate {
+      BleProtocol.selfTest()
+      SmartPresenceBleEventBus.listener = { name, body -> sendEvent(name, body) }
+    }
     OnActivityEntersBackground { stopScanning() }
-    OnAppContextDestroys { cleanup() }
     OnDestroy { cleanup() }
 
-    AsyncFunction("getCapabilitiesAsync") { capabilities() }
-    AsyncFunction("getAdvertisingStateAsync") { SmartPresenceBleRuntime.state() }
+    AsyncFunction("getCapabilities") { capabilities() }
+    AsyncFunction("getAdvertisingState") { SmartPresenceBleRuntime.state() }
 
-    AsyncFunction("requestPermissionsAsync") { promise: Promise ->
+    AsyncFunction("requestPermissions") { role: String, promise: Promise ->
       Permissions.askForPermissionsWithPermissionsManager(
-        appContext.permissions, promise, *runtimePermissions()
+        appContext.permissions, promise, *runtimePermissions(role)
       )
     }
 
-    AsyncFunction("startAdvertisingAsync") { sessionId: Int, sessionSecret: String ->
+    AsyncFunction("startAdvertising") { options: AdvertisingOptions ->
+      val sessionId = options.sessionId
+      val sessionSecret = options.sessionSecret
       if (sessionId !in 1..BleProtocol.MAX_SESSION_ID) {
         throw SmartPresenceBleException("INVALID_SESSION_ID", "Session ID must be from 1 to 16777215.")
       }
@@ -62,13 +73,13 @@ class SmartPresenceBleModule : Module() {
       }
     }
 
-    AsyncFunction("stopAdvertisingAsync") {
+    AsyncFunction("stopAdvertising") {
       requireContext().stopService(Intent(requireContext(), SmartPresenceBleAdvertisingService::class.java))
       SmartPresenceBleRuntime.advertisingStopped()
     }
 
-    AsyncFunction("startScanningAsync") { startScanning() }
-    AsyncFunction("stopScanningAsync") { stopScanning() }
+    AsyncFunction("startScanning") { startScanning() }
+    AsyncFunction("stopScanning") { stopScanning() }
   }
 
   private fun requireContext(): Context = appContext.reactContext
@@ -77,22 +88,27 @@ class SmartPresenceBleModule : Module() {
   private fun adapter(): BluetoothAdapter? =
     (requireContext().getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
 
-  private fun runtimePermissions(): Array<String> {
+  private fun runtimePermissions(role: String): Array<String> {
+    if (role != "lecturer" && role != "student") {
+      throw SmartPresenceBleException("INVALID_ROLE", "BLE role must be lecturer or student.")
+    }
     val permissions = mutableListOf<String>()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       permissions += Manifest.permission.BLUETOOTH_SCAN
-      permissions += Manifest.permission.BLUETOOTH_ADVERTISE
       permissions += Manifest.permission.BLUETOOTH_CONNECT
+      if (role == "lecturer") permissions += Manifest.permission.BLUETOOTH_ADVERTISE
     }
     permissions += Manifest.permission.ACCESS_FINE_LOCATION
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) permissions += Manifest.permission.POST_NOTIFICATIONS
+    if (role == "lecturer" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      permissions += Manifest.permission.POST_NOTIFICATIONS
+    }
     return permissions.toTypedArray()
   }
 
   private fun permissionGranted(permission: String) =
     ContextCompat.checkSelfPermission(requireContext(), permission) == PackageManager.PERMISSION_GRANTED
 
-  private fun permissionsGranted() = runtimePermissions().all(::permissionGranted)
+  private fun permissionsGranted(role: String) = runtimePermissions(role).all(::permissionGranted)
 
   private fun locationServicesEnabled(): Boolean {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return true
@@ -111,7 +127,8 @@ class SmartPresenceBleModule : Module() {
       "bluetoothEnabled" to (currentAdapter?.isEnabled == true),
       "advertiserSupported" to (currentAdapter?.isMultipleAdvertisementSupported == true),
       "scannerSupported" to (supported && currentAdapter != null),
-      "permissionsGranted" to permissionsGranted(),
+      "permissionsGranted" to permissionsGranted("student"),
+      "advertisingPermissionsGranted" to permissionsGranted("lecturer"),
       "notificationPermissionGranted" to notificationGranted,
       "locationServicesEnabled" to locationServicesEnabled()
     )
@@ -120,7 +137,8 @@ class SmartPresenceBleModule : Module() {
   private fun ensureReady(advertising: Boolean) {
     val value = capabilities()
     if (value["supported"] != true) throw SmartPresenceBleException("BLE_UNSUPPORTED", "Bluetooth LE is not supported on this device.")
-    if (value["permissionsGranted"] != true) throw SmartPresenceBleException("PERMISSION_DENIED", "Bluetooth, nearby-device, location, and notification permissions are required.")
+    val permissionKey = if (advertising) "advertisingPermissionsGranted" else "permissionsGranted"
+    if (value[permissionKey] != true) throw SmartPresenceBleException("PERMISSION_DENIED", "Bluetooth, nearby-device, location, and notification permissions are required.")
     if (advertising && value["notificationPermissionGranted"] != true) throw SmartPresenceBleException("PERMISSION_DENIED", "Notification permission is required for background broadcasting.")
     if (value["bluetoothEnabled"] != true) throw SmartPresenceBleException("BLUETOOTH_DISABLED", "Turn on Bluetooth before continuing.")
     if (!advertising && value["locationServicesEnabled"] != true) throw SmartPresenceBleException("LOCATION_DISABLED", "Turn on Location Services before scanning.")

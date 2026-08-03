@@ -1,7 +1,7 @@
 export type SmartPresenceBleModuleEvents = {
   onAdvertisement: (packet: BlePacket) => void;
   onBleError: (error: BleError) => void;
-  onAdvertisingState: (state: AdvertisingState) => void;
+  onAdvertisingStateChanged: (state: AdvertisingState) => void;
 };
 
 export type BleCapabilities = {
@@ -10,8 +10,16 @@ export type BleCapabilities = {
   advertiserSupported: boolean;
   scannerSupported: boolean;
   permissionsGranted: boolean;
+  advertisingPermissionsGranted: boolean;
   notificationPermissionGranted: boolean;
   locationServicesEnabled: boolean;
+};
+
+export type BleRole = 'lecturer' | 'student';
+
+export type AdvertisingOptions = {
+  sessionId: number;
+  sessionSecret: string;
 };
 
 export type BlePacket = {
@@ -33,7 +41,10 @@ export type BleError = {
     | 'LOCATION_DISABLED'
     | 'ADVERTISEMENT_TOO_LARGE'
     | 'ADVERTISING_FAILED'
-    | 'SCANNING_FAILED';
+    | 'SCANNING_FAILED'
+    | 'INVALID_ROLE'
+    | 'INVALID_SESSION_ID'
+    | 'INVALID_SESSION_SECRET';
   nativeCode?: number;
   message: string;
 };

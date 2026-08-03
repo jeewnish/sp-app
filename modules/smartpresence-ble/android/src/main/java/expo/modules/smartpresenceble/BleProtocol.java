@@ -10,6 +10,14 @@ public final class BleProtocol {
 
   private BleProtocol() {}
 
+  public static void selfTest() {
+    if (!"0F61".equals(token("secret", 1700000000L))
+      || !"0D85".equals(token("ABC123", 1L))
+      || !"621C".equals(token("smart-presence-secret", 4294967295L))) {
+      throw new IllegalStateException("SmartPresence BLE CRC16 self-test failed");
+    }
+  }
+
   public static String token(String sessionSecret, long epochSeconds) {
     int crc = crc16((sessionSecret + epochSeconds).getBytes(StandardCharsets.UTF_8));
     return String.format(Locale.US, "%04X", crc);

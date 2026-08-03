@@ -56,7 +56,7 @@ export function useSession() {
     setError(null);
     try {
       const [sessions, nativeState] = await Promise.all([
-        sessionApi.getActiveMine(),
+        sessionApi.getMineActive(),
         getAdvertisingState().catch(() => ({ advertising: false })),
       ]);
       setRecoverableSessions(sessions);

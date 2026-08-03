@@ -48,13 +48,16 @@ describe('useAttendanceCheckIn', () => {
     expect(result.current.loading).toBe(false);
   });
 
-  test('rejects millisecond timestamps before making an API request', async () => {
-    const { result } = renderHook(() => useAttendanceCheckIn());
-    await expect(result.current.checkIn({
-      sessionId: 9, token: '0F61', rssi: -55, timestamp: 1720000000000,
-    })).rejects.toThrow('BLE timestamp is invalid');
-    expect(attendanceApi.challenge).not.toHaveBeenCalled();
-  });
+  test.each([1720000000000, -1])(
+    'rejects invalid BLE timestamp %s before making an API request',
+    async (timestamp) => {
+      const { result } = renderHook(() => useAttendanceCheckIn());
+      await expect(result.current.checkIn({
+        sessionId: 9, token: '0F61', rssi: -55, timestamp,
+      })).rejects.toThrow('BLE timestamp is invalid');
+      expect(attendanceApi.challenge).not.toHaveBeenCalled();
+    }
+  );
 
   test('prevents duplicate submissions while a check-in is running', async () => {
     let resolveChallenge;

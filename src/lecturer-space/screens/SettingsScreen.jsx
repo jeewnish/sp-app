@@ -33,13 +33,12 @@ export default function SettingsScreen() {
 
   const completeLogout = async () => {
     try {
-      const state = await getAdvertisingState();
-      if (state.advertising && state.sessionId) {
-        const sessions = await sessionApi.getActiveMine();
-        const active = sessions.find((session) => session.id === state.sessionId);
-        if (active) await sessionApi.end(active.id);
-        await stopLecturerAdvertising();
-      }
+      const [state, sessions] = await Promise.all([
+        getAdvertisingState(),
+        sessionApi.getMineActive(),
+      ]);
+      for (const session of sessions) await sessionApi.end(session.id);
+      if (state.advertising) await stopLecturerAdvertising();
       await signOut();
     } catch (error) {
       Alert.alert(

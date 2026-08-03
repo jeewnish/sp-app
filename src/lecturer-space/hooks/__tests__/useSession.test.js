@@ -3,7 +3,7 @@ import { sessionApi } from '../../../config/api';
 import { useSession } from '../useSession';
 
 jest.mock('../../../config/api', () => ({
-  sessionApi: { start: jest.fn(), end: jest.fn(), getActiveMine: jest.fn() },
+  sessionApi: { start: jest.fn(), end: jest.fn(), getMineActive: jest.fn() },
 }));
 jest.mock('../../../services/bleAttendance', () => ({
   ensureBleReady: jest.fn(),
@@ -22,7 +22,7 @@ import {
 describe('useSession', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    sessionApi.getActiveMine.mockResolvedValue([]);
+    sessionApi.getMineActive.mockResolvedValue([]);
     ensureBleReady.mockResolvedValue({});
     getAdvertisingState.mockResolvedValue({ advertising: false });
     startLecturerAdvertising.mockResolvedValue(undefined);
@@ -113,7 +113,7 @@ describe('useSession', () => {
 
   test('restores an already advertised recovered session without restarting native advertising', async () => {
     const active = { id: 12, courseId: 7, sessionSecret: 'secret' };
-    sessionApi.getActiveMine.mockResolvedValue([active]);
+    sessionApi.getMineActive.mockResolvedValue([active]);
     getAdvertisingState.mockResolvedValue({ advertising: true, sessionId: 12 });
     const { result } = renderHook(() => useSession());
     await act(async () => {});
@@ -127,7 +127,7 @@ describe('useSession', () => {
       { id: 12, courseId: 7, sessionSecret: 'a' },
       { id: 11, courseId: 8, sessionSecret: 'b' },
     ];
-    sessionApi.getActiveMine.mockResolvedValue(active);
+    sessionApi.getMineActive.mockResolvedValue(active);
     const { result } = renderHook(() => useSession());
 
     await act(async () => {});

@@ -19,7 +19,7 @@ export function useAttendanceCheckIn() {
 
   const checkIn = async ({ sessionId, token, rssi, timestamp }) => {
     if (inFlight.current) throw new Error('Attendance check-in is already in progress.');
-    if (!Number.isInteger(timestamp) || timestamp > 0xffffffff) {
+    if (!Number.isInteger(timestamp) || timestamp < 0 || timestamp > 0xffffffff) {
       throw new Error('The BLE timestamp is invalid. Wait for a fresh lecturer broadcast.');
     }
     inFlight.current = true;

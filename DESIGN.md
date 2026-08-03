@@ -2,8 +2,6 @@
 
 ## Academic Gold
 
----
-
 # Brand & Style
 
 SmartPresence is designed for academic institutions that value professionalism, reliability, and modern efficiency. The design language combines traditional academic elegance with contemporary usability, creating an experience that feels premium without becoming intimidating.
@@ -11,8 +9,6 @@ SmartPresence is designed for academic institutions that value professionalism, 
 The visual identity follows a **Minimal Academic Corporate** style, emphasizing generous whitespace, strong typography, subtle depth, and restrained use of gold accents.
 
 The application should never feel crowded, overly colorful, or aggressively modern. Instead, it should communicate trust, prestige, and clarity.
-
----
 
 # Design Principles
 
@@ -36,46 +32,35 @@ Use typography before color to establish information hierarchy.
 
 Maintain generous spacing throughout the interface. Empty space contributes to the premium feel.
 
----
-
 # Color System
 
 ## Core Palette
 
-| Purpose            | Color   |
-| ------------------ | ------- |
-| Primary Background | #FDFDFD |
-| Elevated Surface   | #FFFFFF |
-| Secondary Surface  | #E8E8E7 |
-| Border / Divider   | #BAC0BE |
-| Primary Text       | #3C3D48 |
-| Secondary Text     | #BAC0BE |
-| Primary Accent     | #F6A242 |
-| Secondary Accent   | #E6C18B |
-
----
+| **Purpose**        | **Color** | **Notes / Accessibility**                                     |
+| ------------------ | --------- | ------------------------------------------------------------- |
+| Primary Background | #FDFDFD   |                                                               |
+| Elevated Surface   | #FFFFFF   |                                                               |
+| Secondary Surface  | #E8E8E7   | For structural containers and recessed backgrounds            |
+| Border / Divider   | #BAC0BE   | Used strictly for structural lines and borders                |
+| Primary Text       | #3C3D48   | Passes WCAG AAA contrast on all surfaces                      |
+| Secondary Text     | #595E5C   | Darkened from #BAC0BE to pass WCAG AA (4.5:1) for legibility  |
+| Primary Accent     | #F6A242   |                                                               |
+| Secondary Accent   | #E6C18B   |                                                               |
+| Present Green      | #4E8D63   | Live system execution indicator & bottom boundary anchor rule |
 
 ## Surface Hierarchy
 
 ### Tier 0 — Background
 
-Background Color:
-
-#FDFDFD
+Background Color: `#FDFDFD`
 
 Used for all screen backgrounds.
 
----
-
 ### Tier 1 — Standard Surface
 
-Surface Color:
+Surface Color: `#FFFFFF`
 
-#FFFFFF
-
-Border:
-
-#E8E8E7
+Border: `#E8E8E7`
 
 Used for:
 
@@ -87,17 +72,11 @@ Used for:
 
 - Navigation containers
 
----
-
 ### Tier 2 — Recessed Surface
 
-Surface Color:
-
-#E8E8E7
+Surface Color: `#E8E8E7`
 
 Used for:
-
-- Input fields
 
 - Secondary containers
 
@@ -105,13 +84,11 @@ Used for:
 
 - Filter panels
 
----
-
 ## Text Colors
 
 ### Primary Text
 
-#3C3D48
+`#3C3D48`
 
 Used for:
 
@@ -125,11 +102,9 @@ Used for:
 
 - Dashboard content
 
----
-
 ### Secondary Text
 
-#BAC0BE
+`#595E5C`
 
 Used for:
 
@@ -140,12 +115,12 @@ Used for:
 - Placeholder text
 
 - Helper text
-
----
+  
+  *Note: Maintained at a minimum of 4.5:1 contrast ratio against light backgrounds.*
 
 ### Accent Text
 
-#F6A242
+`#F6A242`
 
 Used sparingly for:
 
@@ -157,65 +132,43 @@ Used sparingly for:
 
 - Achievements
 
----
-
 # Attendance Status System
 
 To prevent overuse of the gold palette, attendance states use dedicated semantic colors.
 
+### Rendering Rules
+
+- **Summary Views & Profiles:** Use solid pill badges (`#FFFFFF` text on the status color).
+
+- **Dense Data Lists & Tables:** To preserve the **70% Whitespace** rule, do not use large solid color blocks. Instead, display status using text color alone, or place a small colored indicator dot next to standard dark text.
+
 ## Present
 
-Color:
+Color: `#4E8D63`
 
-#4E8D63
-
-Purpose:
-
-Successful attendance records.
-
----
+Purpose: Successful attendance records.
 
 ## Absent
 
-Color:
+Color: `#C05A5A`
 
-#C05A5A
-
-Purpose:
-
-Missed attendance records.
-
----
+Purpose: Missed attendance records.
 
 ## Late
 
-Color:
+Color: `#D89A3C`
 
-#D89A3C
-
-Purpose:
-
-Late attendance records.
-
----
+Purpose: Late attendance records.
 
 ## Excused
 
-Color:
+Color: `#6B84A6`
 
-#6B84A6
-
-Purpose:
-
-Approved absences and exemptions.
-
----
+Purpose: Approved absences and exemptions.
 
 # Typography
 
 The design system follows a Dual-Typeface Strategy.
-
----
 
 ## Playfair Display
 
@@ -231,7 +184,9 @@ Used exclusively for:
 
 - Hero sections
 
-Playfair should never be used for operational data.
+- **Metric Values** (Must be rendered using `lining-nums` and `tabular-nums` CSS properties to ensure uniform baseline alignment and standard width spacing).
+
+Playfair should never be used for operational data tables.
 
 ### Allowed Usage
 
@@ -243,9 +198,9 @@ Playfair should never be used for operational data.
 
 ✓ Course Summary
 
-### Forbidden Usage
+✓ 92% *(Large metric widget)*
 
-✗ Attendance percentages
+### Forbidden Usage
 
 ✗ Timetables
 
@@ -255,13 +210,11 @@ Playfair should never be used for operational data.
 
 ✗ Attendance lists
 
-✗ Analytics data
+✗ Analytics data grids
 
 ✗ Reports
 
 All functional information must use Lato.
-
----
 
 ## Lato
 
@@ -279,7 +232,7 @@ Used for:
 
 - Attendance lists
 
-- Dashboard metrics
+- Dashboard metrics labels
 
 - Analytics
 
@@ -288,8 +241,6 @@ Used for:
 - Labels
 
 Lato is the primary functional typeface of the system.
-
----
 
 # Typography Scale
 
@@ -301,13 +252,9 @@ Weight: 700
 
 Size: 36px
 
-Color: #3C3D48
+Color: `#3C3D48`
 
-Purpose:
-
-Main dashboard and welcome titles.
-
----
+Purpose: Main dashboard and welcome titles.
 
 ## H2
 
@@ -317,13 +264,9 @@ Weight: 600
 
 Size: 24px
 
-Color: #3C3D48
+Color: `#3C3D48`
 
-Purpose:
-
-Screen titles and major sections.
-
----
+Purpose: Screen titles and major sections.
 
 ## H3
 
@@ -333,13 +276,9 @@ Weight: 700
 
 Size: 18px
 
-Color: #3C3D48
+Color: `#3C3D48`
 
-Purpose:
-
-Card titles and content sections.
-
----
+Purpose: Card titles and content sections.
 
 ## Body Large
 
@@ -349,9 +288,7 @@ Size: 16px
 
 Weight: 400
 
-Color: #3C3D48
-
----
+Color: `#3C3D48`
 
 ## Body Medium
 
@@ -361,9 +298,7 @@ Size: 14px
 
 Weight: 400
 
-Color: #3C3D48
-
----
+Color: `#3C3D48`
 
 ## Labels
 
@@ -371,9 +306,7 @@ Font: Lato
 
 Weight: 500
 
-Color: #3C3D48
-
----
+Color: `#3C3D48`
 
 ## Captions
 
@@ -383,231 +316,135 @@ Weight: 500
 
 Size: 12px
 
-Color: #BAC0BE
-
----
+Color: `#595E5C`
 
 # Dashboard Metrics
 
 Dashboard metrics receive a dedicated visual treatment.
 
----
-
 ## Metric Value
 
-Font:
+Font: Playfair Display
 
-Playfair Display
+Weight: 700
 
-Weight:
+Color: `#F6A242`
 
-700
+*Developer Note: Implement code styling to enforce baseline numerical alignments for trailing characters like `%` symbols.*
 
-Color:
+Examples: `92%`, `87%`, `120`
 
-#F6A242
-
-Examples:
-
-92%
-
-87%
-
-120
-
-Purpose:
-
-Draw immediate attention to important statistics.
-
----
+Purpose: Draw immediate attention to important statistics.
 
 ## Metric Label
 
-Font:
+Font: Lato
 
-Lato
+Weight: 500
 
-Weight:
+Color: `#595E5C`
 
-500
+Examples: Attendance Rate, Present Days, Classes Attended
 
-Color:
-
-#BAC0BE
-
-Examples:
-
-Attendance Rate
-
-Present Days
-
-Classes Attended
-
-Purpose:
-
-Provide context while maintaining focus on the value.
-
----
+Purpose: Provide context while maintaining focus on the value.
 
 # Navigation
 
 ## Navigation Bar
 
-Background:
-
-#FDFDFD
-
----
+Background: `#FDFDFD`
 
 ## Active Item
 
-Icon:
+Icon: `#F6A242`
 
-#F6A242
+Text: `#F6A242`
 
-Text:
-
-#F6A242
-
-Indicator:
-
-#F6A242
-
----
+Indicator: `#F6A242`
 
 ## Inactive Item
 
-Icon:
+Icon: `#595E5C`
 
-#BAC0BE
+Text: `#595E5C`
 
-Text:
+# Header Architecture (Cross-Screen Unified Layout)
 
-#BAC0BE
+To maintain semantic workspace consistency across both Student and Lecturer viewports, all primary screens utilize an elevated header system:
 
----
+- **Background Canvas:** `#FFFFFF` (Elevated Standard Surface)
+
+- **Active State Boundary Strip:** A fixed, horizontal accent line exactly `3px` in height using `#4E8D63` (Present Green) running full edge-to-edge directly underneath the header zone element.
+
+- **Design Rule:** This serves as a passive systemic anchor indicating a live network connection state while cleanly separating branding or profile items from lower content containers.
 
 # Buttons
 
 ## Primary Button
 
-Background:
+Background: `#F6A242`
 
-#F6A242
+Text: `#FDFDFD`
 
-Text:
+Font: Lato SemiBold
 
-#FDFDFD
+Purpose: Primary actions.
 
-Font:
-
-Lato SemiBold
-
-Purpose:
-
-Primary actions.
-
-Examples:
-
-- Sign In
-
-- Sign Up
-
-- Mark Attendance
-
----
+Examples: Sign In, Sign Up, Mark Attendance
 
 ## Secondary Button
 
-Background:
+Background: Transparent
 
-Transparent
+Border: 2px solid `#F6A242`
 
-Border:
-
-2px solid #F6A242
-
-Text:
-
-#F6A242
-
----
+Text: `#F6A242`
 
 ## Tertiary Button
 
-Background:
+Background: Transparent
 
-Transparent
+Text: `#3C3D48`
 
-Text:
-
-#3C3D48
-
-Hover:
-
-Underline
-
----
+Hover: Underline
 
 ## Disabled Button
 
-Background:
+Background: `#BAC0BE`
 
-#BAC0BE
-
-Text:
-
-#FDFDFD
-
----
+Text: `#FFFFFF` *(Ensures minimal readable structural contrast)*
 
 # Input Fields
 
-Background:
+## Default (On Tier 0 or Tier 1 Surfaces)
 
-#E8E8E7
+Background: `#E8E8E7`
 
-Border:
+Border: 1px solid `#BAC0BE`
 
-1px solid #BAC0BE
+Text: `#3C3D48`
 
-Text:
+Focus State: Border color changes to `#F6A242`
 
-#3C3D48
+## Nesting Rule (On Tier 2 Recessed Surfaces)
 
-Focus State:
-
-Border color changes to #F6A242
-
----
+When an input field is embedded inside a Tier 2 Container (e.g., inside a recessed filter panel), the input background must flip to `#FFFFFF` to ensure form fields maintain immediate edge boundaries and clear visual depth against the container surface.
 
 # Cards
 
 ## Standard Card
 
-Background:
+Background: `#FFFFFF`
 
-#FFFFFF
+Border: 1px solid `#E8E8E7`
 
-Border:
-
-1px solid #E8E8E7
-
-Radius:
-
-12px
-
----
+Radius: 8px
 
 ## Highlight Card
 
-Background:
+Background: Very light tint of `#E6C18B`
 
-Very light tint of #E6C18B
-
-Metric Value:
-
-#F6A242
+Metric Value: `#F6A242`
 
 Used for:
 
@@ -617,27 +454,19 @@ Used for:
 
 - Important statistics
 
----
-
 # Progress Indicators
 
-## Track
+## Progress Bar Semantic Threshold Fills
 
-#E8E8E7
+- **Track Base Color:** `#E8E8E7` (Secondary Recessed Surface) with a full-radius pill shape (`border-radius: 9999px`) at a fixed height of `~6px`.
 
----
-
-## Fill
-
-Primary:
-
-#F6A242
-
-Pending:
-
-#E6C18B
-
----
+- **Dynamic Fill Evaluation Metrics:**
+  
+  - **Healthy State (≥75% Student / ≥90% Lecturer):** `#4E8D63` (Present Green)
+  
+  - **Warning Threshold (75% – 89% Lecturer Only):** `#F6A242` (Primary Accent Gold)
+  
+  - **Critical / Drop-off Risk (<75% Student & Lecturer):** `#C05A5A` (Absent Red)
 
 # Layout & Spacing
 
@@ -649,37 +478,25 @@ Single column
 
 20px side margins
 
----
-
 ### Tablet
 
 8-column grid
 
 16px gutters
 
----
-
 ### Desktop
 
 12-column grid
 
-Maximum width:
-
-1200px
+Maximum width: 1200px
 
 Centered layout
 
----
-
 ## Spacing Rhythm
 
-Base Unit:
-
-8px
+Base Unit: 8px
 
 Use multiples of 8px throughout the application.
-
----
 
 ## Whitespace Ratio
 
@@ -689,33 +506,33 @@ Use multiples of 8px throughout the application.
 
 10% Accent Colors
 
-This ratio should guide every screen design decision.
+This ratio must guide every screen design decision to keep layouts uncluttered and authoritative.
 
----
-
-# Elevation
+# Elevation & Structural Layering
 
 Depth should be achieved through layering rather than shadows.
 
 ### Base Layer
 
-#FDFDFD
+`#FDFDFD`
 
-### Card Layer
+### Card & Header Layer
 
-#FFFFFF
+`#FFFFFF` (Standard Elevated Surface)
+
+### Profile Squircle Frame Container
+
+- **Shape Layout:** Continuous smooth squircle (squared circle layout frame) measuring `~52px` diameter.
+
+- **Border Metrics:** `2px` solid `#E6C18B` (Secondary Accent Gold).
+
+- **Inner Content Fill:** Very light background tint of `#E6C18B` with a centered `#3C3D48` vector asset.
 
 ### Interactive Layer
 
-Soft shadow:
-
-0px 4px 12px
-
-5% opacity of #3C3D48
+Soft shadow: `0px 4px 12px` with a 5% opacity of `#3C3D48`
 
 Avoid heavy shadows and gradients.
-
----
 
 # Shapes
 
@@ -731,8 +548,6 @@ Used for:
 
 - Standard cards
 
----
-
 ## Large Radius
 
 16px
@@ -742,8 +557,6 @@ Used for:
 - Modals
 
 - Dashboard containers
-
----
 
 ## Full Radius
 
@@ -756,23 +569,3 @@ Used for:
 - Pills
 
 - Status badges
-
----
-
-# Future Considerations
-
-Dark mode is intentionally excluded from the MVP.
-
-The color system has been designed to support a future dark theme.
-
-Potential future palette:
-
-Background: #1A1B25
-
-Surface: #2A2C36
-
-Primary Accent: #F6A242
-
-Text: #FDFDFD
-
-Dark mode should be implemented only after the core attendance experience is fully validated.

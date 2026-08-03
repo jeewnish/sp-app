@@ -59,7 +59,7 @@ class SmartPresenceBleAdvertisingService : Service() {
     stopAdvertising()
     sessionSecret = null
     SmartPresenceBleRuntime.advertisingStopped()
-    SmartPresenceBleEventBus.emit("onAdvertisingState", mapOf("advertising" to false))
+    SmartPresenceBleEventBus.emit("onAdvertisingStateChanged", mapOf("advertising" to false))
     super.onDestroy()
   }
 
@@ -86,7 +86,7 @@ class SmartPresenceBleAdvertisingService : Service() {
     callback = object : AdvertiseCallback() {
       override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
         SmartPresenceBleRuntime.advertisingStarted(id, timestamp)
-        SmartPresenceBleEventBus.emit("onAdvertisingState", SmartPresenceBleRuntime.state())
+        SmartPresenceBleEventBus.emit("onAdvertisingStateChanged", SmartPresenceBleRuntime.state())
       }
       override fun onStartFailure(errorCode: Int) {
         val code = if (errorCode == AdvertiseCallback.ADVERTISE_FAILED_DATA_TOO_LARGE) "ADVERTISEMENT_TOO_LARGE" else "ADVERTISING_FAILED"

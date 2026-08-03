@@ -5,6 +5,7 @@ import org.junit.Test;
 
 public class BleProtocolJavaTest {
   @Test public void crcVectorsAndBoundaryPacketsMatch() {
+    BleProtocol.selfTest();
     assertEquals("0F61", BleProtocol.token("secret", 1700000000L));
     assertEquals("0D85", BleProtocol.token("ABC123", 1L));
     assertEquals("621C", BleProtocol.token("smart-presence-secret", 4294967295L));

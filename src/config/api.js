@@ -102,7 +102,7 @@ export const sessionApi = {
   /** GET /sessions/:id */
   get: (id) => apiClient.get(`/sessions/${id}`).then((r) => r.data),
   /** GET /sessions/active/mine  (Lecturer) */
-  getActiveMine: () => apiClient.get('/sessions/active/mine').then((r) => r.data),
+  getMineActive: () => apiClient.get('/sessions/active/mine').then((r) => r.data),
   /** GET /sessions/:id/roster  (Lecturer) */
   getRoster: (id) => apiClient.get(`/sessions/${id}/roster`).then((r) => r.data),
 };
